@@ -706,6 +706,10 @@ async function start(){
   try{
     await liff.init({liffId:LIFF_ID});
     if(!liff.isLoggedIn()) return liff.login({redirectUri:location.href});
+    // プロフィール（名前と写真）の許可を求める
+    if(liff.permission && (await liff.permission.query('profile')).state==='prompt'){
+      await liff.permission.requestAll(); return location.reload();
+    }
     ME=await api('me');
     $('#me').value=ME.name; $('#me').readOnly=true; try{ localStorage.pn=ME.name; }catch(x){}
     if(ME.admin) TABS.admin='⚙️管理';
