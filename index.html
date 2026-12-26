@@ -1,591 +1,67 @@
-<!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>麻雀サークルPONO</title><meta charset="utf-8">
-<style>
-body{margin:0;background:#0f5c4a;color:#17211e;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
-main{max-width:480px;margin:auto;padding:14px}
-h1,#msg,.w{color:#fff}
-h2{font-size:18px;margin:0 0 4px}
-section,details,#share{background:#fff;border-radius:10px;padding:14px;margin-top:12px}
-select,input,textarea{box-sizing:border-box;width:100%;font-size:16px;padding:10px;margin:4px 0;border:1px solid #bbb;border-radius:6px}
-button,a.b{font-size:15px;border:0;border-radius:6px;padding:9px 12px;margin:4px 4px 0 0;background:#e2e9e6;color:#17211e;display:inline-block;text-decoration:none}
-.p{background:#b3261e;color:#fff;font-weight:bold}
-#msg{position:sticky;top:0;background:#0f5c4a;min-height:1.4em}
-body{background:#fff0f6;color:#5b3a4e}
-h1,#msg,.w{color:#d6336c}h1{text-align:center}
-#msg{background:#fff0f6}
-section,details,#share,#cal{background:#fff;border-radius:18px;box-shadow:0 3px 10px #f7c6d9}
-button,a.b{border-radius:999px;background:#ffe3ee;color:#8a2c58}
-.p{background:#ff6fa5;color:#fff}
-select,input,textarea{border-color:#f7c6d9;border-radius:10px}
-#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:10px;margin-top:12px;text-align:center}
-#cal button{margin:0;padding:4px 0;border-radius:10px;min-height:48px;background:#fff8fb;font-size:13px}
-#cal small{display:block;font-size:10px;border-radius:6px}
-#cal .sel{outline:2px solid #ff6fa5}
-#cal h2{grid-column:2/7;margin:8px 0}
-.open{background:#c3fae8;color:#087f5b}.full{background:#ffd8a8;color:#a13d00}.stop{background:#e9ecef;color:#495057}.cancel{background:#ffc9c9;color:#a61e1e}
-section>b{display:inline-block;padding:2px 10px;border-radius:99px;margin:4px 0}
-.t{display:flex;gap:6px;align-items:center;white-space:nowrap}
-dialog{border:0;border-radius:18px;padding:18px;width:80%;max-width:320px;color:#5b3a4e}
-#busy{position:fixed;inset:0;background:#fff0f6cc;display:flex;align-items:center;justify-content:center;font-size:22px;color:#d6336c;z-index:9}
-#busy[hidden]{display:none}
-.chg{background:#fff3bf;border-radius:8px;padding:6px 8px;white-space:pre-line;font-size:13px}
-.tag{float:right;text-align:center;font-size:34px;line-height:1.2;margin-left:8px}.tag small{display:block;font-size:12px;font-weight:bold}
-.chg.big{font-size:17px;font-weight:bold;line-height:1.7}
-.err{border:3px solid #e03131!important;background:#fff5f5}
-#q{white-space:pre-line;font-weight:bold}
-#news:not(:empty){background:#fff3bf;border-radius:10px;padding:10px;white-space:pre-line}
-main{padding-bottom:110px}h1{cursor:pointer}
-button:active,a.b:active{transform:scale(.93);filter:brightness(.85)}
-.hd{margin:-14px -14px 10px;padding:12px 14px;border-radius:18px 18px 0 0}.hd>b{display:block}.hd h2{margin:4px 0}
-.star{float:right;font-size:26px;background:#fff;color:#e8a200;padding:2px 12px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -2px 8px #f7c6d9;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;margin:2px;font-size:11px;background:#fff;border-radius:12px}nav button.p{background:#ff6fa5}
-#top{position:fixed;right:10px;bottom:70px;background:#d6336c;color:#fff}
-#toast{position:fixed;left:10%;right:10%;bottom:125px;background:#5b3a4e;color:#fff;border-radius:12px;padding:10px;text-align:center}#toast:empty{display:none}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{margin:0;padding:18px 4px;border-radius:18px;font-weight:bold;font-size:16px}
-.nums{display:flex;gap:8px;text-align:center}.nums div{flex:1;background:#ffe3ee;border-radius:12px;padding:8px}.nums b{display:block;font-size:28px}
-#box{margin-bottom:16px}
-#sbar{display:flex;gap:6px;align-items:center}#sbar input{flex:1;min-width:0}#sbar button{white-space:nowrap;margin:0}
-nav button{flex:1 1 0;min-width:0;margin:0;padding:8px 0;font-size:10px;line-height:1.6;white-space:pre;letter-spacing:-.3px}
-h2.date{clear:both;font-size:17px;white-space:nowrap}
-input[type=date],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:44px;background:#fff}
-h1{font-size:22px}mark{background:#ffe066}
-#box{padding:0;background:none;box-shadow:none;margin:14px 0}#box[open]{padding:14px;background:#fff}
-#box>summary{list-style:none;background:#c94577;color:#fff;font-weight:bold;font-size:18px;text-align:center;padding:18px;border-radius:20px}
-#ym{display:flex;gap:6px}#tabs{display:flex;gap:4px}#tabs button{flex:1;margin:0;padding:9px 0;font-size:12px;white-space:nowrap}
-.mini{font-size:12px;padding:3px 8px;margin:0 0 0 4px;background:#fff;vertical-align:middle}
-.row{display:block;width:100%;text-align:left;background:#fff;border-bottom:1px solid #f7c6d9;border-radius:0;padding:10px 0}
-.nums div{cursor:pointer}
-body{background-color:#fff0f6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Ctext x='18' y='44' font-size='22' opacity='.18'%3E🀄%3C/text%3E%3Ctext x='100' y='128' font-size='18' opacity='.14'%3E🀄%3C/text%3E%3C/svg%3E"),radial-gradient(#ffc9dd 2px,transparent 2.5px);background-size:160px 160px,22px 22px}
-#box>summary{padding:11px;font-size:16px}#box[open]>summary{background:none;color:#c94577;padding:0;pointer-events:none}
-#cheer{position:fixed;inset:0;z-index:8;background:#c94577dd;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:30px;font-weight:bold;white-space:pre-line}#cheer[hidden]{display:none}
-#busy{flex-direction:column;gap:14px}#busy i{width:44px;height:58px;border-radius:8px;background:#fff;border:2px solid #c94577;border-bottom-width:7px;color:#a32d2d;font:bold 28px/50px serif;text-align:center;animation:spin 1.2s ease-in-out infinite}@keyframes spin{to{transform:rotateY(360deg)}}
-#msg{position:static}#search{position:sticky;top:6px;z-index:5;border-radius:99px;box-shadow:0 2px 8px #f7c6d9}
-nav{left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));border-radius:34px;padding:4px}nav button{border-radius:28px}
-#fab{position:fixed;left:16px;right:16px;bottom:84px;background:#c94577;color:#fff;font-weight:bold;padding:11px;z-index:4}#top{bottom:136px}main{padding-bottom:170px}
-#box>summary{display:none}
-.mini{font-size:12px}a.b.mini{background:#c94577;color:#fff;padding:4px 10px}
-.tag small{font-size:12px}.tag .pc{font-size:34px}
-.menu{float:right;margin-left:6px}.menu summary{list-style:none;font-size:22px;background:#fff;border-radius:99px;padding:2px 12px;text-align:center}.menu button{display:block;width:100%}
-.menu[open]{background:#fff;border-radius:14px;padding:4px;box-shadow:0 4px 14px #0003}
-.row:active{transform:none;background:#ffe3ee}section.hit{outline:4px solid #ffb703}
-#types button{font-size:12px;padding:6px 10px}
-nav button.p{background:#c94577;color:#fff;font-weight:bold;box-shadow:0 2px 8px #0004}
-.star,.menu summary{font-size:22px;line-height:30px;width:42px;height:34px;padding:0;text-align:center;box-sizing:border-box}
-a.b.mini,button.mini{font-size:12px;background:#fff;color:#8a2c58;padding:5px 10px;line-height:18px}
-#fab{bottom:80px;left:12px;right:96px}#top{bottom:80px;right:12px}main{padding-bottom:140px}
-.memo span{white-space:pre-wrap}.memo.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.typing nav,.typing #top{display:none!important}
-#cal .today{border:3px solid #c94577;font-weight:bold}
-#fab{position:static;width:100%;margin:8px 0}
-.menu,.menu[open]{position:relative;background:none;box-shadow:none;padding:0}
-.menu>div{position:absolute;right:-8px;top:40px;z-index:8;width:190px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 6px 20px #0004}
-.star,.menu{float:right;margin:0 0 0 6px}.menu summary{display:block;margin:0;list-style:none}.menu summary::-webkit-details-marker{display:none}
-.star{line-height:34px}.menu summary{line-height:34px}
-nav button{font-size:9px}nav button::before{content:attr(data-i);display:block;font-size:24px;line-height:1.2}
-#cand button{margin:2px}
-.send{float:right;margin-top:14px}.glow{width:100%;animation:glow 1s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 0 6px #ffd43b}}
-summary{cursor:pointer;padding:6px 0}
-.com{border-top:1px solid #f7c6d9;padding:6px 0}
-body{line-height:1.6}section{border:1px solid #fbd5e3;padding:16px;margin-top:14px}
-.ph{display:flex;align-items:center;gap:10px}.who{flex:1;line-height:1.3}.who b{display:block;font-size:16px}
-.who small,.time{color:#8c8c8c;font-size:11px}
-.av{width:42px;height:42px;border-radius:50%;background:#ffe3ee;border:2px solid #f7a8c4;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
-.av.s{display:inline-flex;width:24px;height:24px;font-size:13px;border-width:1px;vertical-align:middle}
-.body{white-space:pre-wrap;font-size:15px;margin:10px 0}
-.quote{border-left:4px solid #f7a8c4;background:#fff5f9;border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0;white-space:pre-wrap}
-button.ic{background:none;font-size:13px;color:#8c6478;padding:6px 8px}
-.likes{display:flex;flex-wrap:wrap;gap:4px;align-items:center;color:#8c8c8c}
-.com{border-top:1px solid #fbe0ea;padding:8px 0;font-size:14px}.com.re{margin-left:28px}
-body.plain,body.plain #msg{background:#fff;color:#333}body.plain h1,body.plain h2{color:#333}
-body.plain #list section.post,section.post{background:#fff;border:0;border-bottom:1px solid #e5e5e5;border-radius:0;box-shadow:none;margin:0;padding:12px 2px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.post .body{margin:6px 0 2px}.bar{display:flex;gap:18px}button.ic.on{color:#c94577;font-weight:bold}.bar button.ic{font-size:18px}
-.pick{display:flex;justify-content:space-between;background:#fff;border-radius:99px;box-shadow:0 3px 14px #0003;padding:4px}.pick button{margin:0;font-size:24px;background:none;padding:4px 6px}.pick button.p{background:#ffe3ee}
-.marks{font-size:18px;cursor:pointer}.line{display:flex;gap:6px;align-items:flex-start;border-bottom:1px solid #e5e5e5;padding:6px 0}.line textarea,.line input{flex:1;min-width:0}
-nav button{position:relative}nav button.dot::after{content:"";position:absolute;top:4px;right:28%;width:9px;height:9px;border-radius:50%;background:#e03131}
-h1#title{text-align:center;background:#FBE8EF;border-radius:20px;padding:12px 0;margin:6px 0 10px}
-.logo{position:relative;display:inline-block;overflow:hidden;isolation:isolate;background:#D51B70;color:#fff;border-radius:16px;padding:6px 34px;font:900 30px/1.3 "Avenir Next","Arial Rounded MT Bold",sans-serif;letter-spacing:.2em;text-indent:.2em;animation:glowbox 2.4s ease-in-out infinite}
-.logo::after{content:"";position:absolute;z-index:-1;top:-30%;bottom:-30%;left:100%;width:55%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#ff9ecb 30%,#fff 50%,#ff9ecb 70%,transparent);animation:shine 2.4s linear infinite}
-@keyframes shine{0%{left:110%}65%,100%{left:-70%}}
-@keyframes glowbox{0%,100%{box-shadow:0 0 4px #D51B70;filter:brightness(1)}35%{box-shadow:0 0 22px 6px #ff5fa8;filter:brightness(1.18)}}
-@media (prefers-reduced-motion:reduce){.logo,.logo::after{animation:none}.logo::after{display:none}}
-#q.warn{color:#c92a2a;font-size:19px;background:#fff0f0;border:3px solid #e03131;border-radius:14px;padding:16px;text-align:center}
-#msg.spin{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:8px;align-items:center;background:#fff;color:#c94577;border-radius:99px;padding:6px 16px;box-shadow:0 3px 12px #0003;white-space:nowrap}
-#msg.spin::before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid #f7c6d9;border-top-color:#c94577;animation:turn .8s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}
-.bar{align-items:center;flex-wrap:nowrap}
-</style></head><body><main><div id="busy" role="status"><i>中</i><span id="bt"></span></div><dialog id="dlg"><p id="q"></p><input id="ans"><label id="bl" hidden><input id="beg" type="checkbox" style="width:auto"> 🔰 初心者マークを付ける<br></label><button id="ok" class="p">OK</button><button id="ng">やめる</button></dialog>
-<h1 id="title" aria-label="PONO ホーム"><span class="logo">PONO</span></h1><input id="search" type="search" enterkeyhint="search" placeholder="🔍 場所・企画者・メモを検索">
-<label class="w" id="nm">あなたの名前<input id="me" maxlength="20"></label>
-<div id="msg" role="status">読み込み中…</div>
-<div id="share" hidden><p id="hint"></p><textarea id="text" rows="8"></textarea>
-<button id="copy">コピー</button><a id="line" class="b p" target="_blank">LINEで送る</a> <button id="back">← 元の場所に戻る</button></div>
-
-<div id="news"></div><div id="home"></div><details id="box"><summary id="ft">⊕ 募集する</summary>
-<label>種類<select id="etype"><option>セット</option><option>勉強会</option><option>大会</option><option>お楽しみ</option><option>その他</option></select></label><label>📅 日付を選んでください</label><input id="date" type="date" aria-label="日付"><div class="t">開始<select id="sh"></select><select id="sm"></select></div><div class="t">終了<select id="eh"></select><select id="em"></select></div>
-<label>締め切り（空欄ならなし）<input id="due" type="datetime-local"></label><label><input id="online" type="checkbox" style="width:auto"> 💻 オンラインで開催</label><input id="place" placeholder="場所"><div id="cand"></div><div id="ph" class="chg" hidden></div><div class="chg">📍 はじめての場所の地図（任意）
-① 下の「Googleマップで探す」を押して場所を選ぶ
-② 「共有」→「コピー」
-③ この画面に戻って下の欄に貼り付けてね</div><input id="mapurl" type="url" placeholder="共有リンクを貼り付けてね"><a id="gm" class="b mini" target="_blank">🗺 Googleマップで探す</a><label>定員<select id="cap"></select></label><label>上限の人数<select id="max"></select></label>
-<textarea id="memo" rows="4" maxlength="500" placeholder="メモ（500文字まで・改行できます）"></textarea><label><input id="no2" type="checkbox" style="width:auto"> 2卓目は不可</label><br><button id="save" class="p">送信</button><button id="close">閉じる</button></details><h2 id="page"></h2><button id="fab">⊕ 募集する</button><div id="cal"></div>
-<div id="tabs"></div><div id="ym"><select id="yr"></select><select id="mo"></select></div><div id="types"><button id="only">募集中</button><button id="ended">終了</button><button id="onl">💻 オンライン</button><button class="ty">セット</button><button class="ty">お楽しみ</button><button class="ty">その他</button></div><div id="list"></div>
-</main><div id="cheer" hidden></div><button id="top">↑ TOP</button><nav></nav><div id="toast" role="status"></div>
-<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script>
-// ▼ GASのウェブアプリURL（/exec で終わる）をここに貼る
-const GAS_URL='https://script.google.com/macros/s/AKfycbykvss5-SSlA9RFBOeauhDH5wdIGHmFy8ktQJJ-aiZ1x8rTFZr0pQs5EWZGhxP_oJ_atQ/exec';
-const LIFF_ID=new URLSearchParams(location.search).has('dev')?'2013438068-Bt44QODK':'2013438070-NxFSzPgk';
-let ME=null;
-async function api(fn,args){
-  const res=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:liff.getIDToken(),cid:LIFF_ID.split('-')[0],fn:fn,args:args||[]})});
-  const o=await res.json();
-  if(o.gate){ gate(o.gate,o.name); throw new Error('承認待ちです'); }
-  if(o.error==='LOGIN') throw new Error('ログインの期限が切れました。一度閉じて開き直してください');
-  if(o.error) throw new Error(o.error);
-  return o.data;
+// みんなの広場（利用者IDは端末キー。画面には返しません）
+const REACTS = ['👍','🧡','😆','🥹','😭','😱'];
+function isAdmin_(key){ return read_('メンバー').some(m=>m.uid===key && m.role==='admin'); }
+function canView_(p,key,admin){
+  if (admin || p.uid===key || p.scope!=='event') return true;
+  return read_('予定').some(e=>e.id===p.eid && e.key===key) || read_('参加').some(m=>m.eid===p.eid && m.key===key);
 }
-function gate(s,name){ document.querySelector('main').innerHTML='<section><h2>承認待ちです</h2><p>管理者が承認すると使えます。承認されたら開き直してください。</p></section>'; document.querySelector('nav').style.display='none'; }
-const runner=(ok,ng)=>new Proxy({},{get:(_,p)=>p==='withSuccessHandler'?f=>runner(f,ng):p==='withFailureHandler'?f=>runner(ok,f):(...a)=>api(p,a).then(ok,ng)});
-window.google={script:{get run(){ return runner(); }}};
-</script>
-
-<script>
-const $ = s=>document.querySelector(s);
-let key = Date.now().toString(36)+Math.random().toString(36).slice(2), data, editing='', showNth=false;
-try { key = localStorage.pk || (localStorage.pk=key); $('#me').value = localStorage.pn||''; } catch(e){}
-
-const opt=(id,v,label)=>{ el('option',label,$(id)).value=v; };
-for(let i=0;i<24;i++){ const v=String((i+10)%24).padStart(2,'0'); opt('#sh',v,v+'時'); opt('#eh',v,v+'時'); }
-opt('#eh','','未定');
-['00','10','15','20','30','40','45','50'].forEach(v=>{ opt('#sm',v,v+'分'); opt('#em',v,v+'分'); });
-for(let n=1;n<=40;n++) opt('#cap',n,n+'人');
-const setTime=(h,m,t)=>{ const p=(t||'').split(':'); $(h).value=p[1]?p[0]:''; $(m).value=p[1]||'00'; $(m).hidden=!p[1]; };
-setTime('#sh','#sm','19:00'); setTime('#eh','#em','23:00'); $('#cap').value=4;
-opt('#max','','定員まで'); opt('#max','none','上限なし（何人でも）'); for(let n=2;n<=40;n++) opt('#max',n,n+'人');
-$('#max').onchange=()=>{ if($('#max').value) $('#no2').checked=false; };
-$('#no2').onchange=()=>{ if($('#no2').checked) $('#max').value=''; };
-$('#eh').onchange=()=>$('#em').hidden=!$('#eh').value;
-function el(tag,text,parent,cls){ const x=document.createElement(tag); x.textContent=text; if(cls)x.className=cls; parent.appendChild(x); return x; }
-function btn(text,parent,fn,cls){ el('button',text,parent,cls).onclick=fn; }
-function ask(q,input,done,beg){
-  if(!String(q).startsWith('⚠️')) $('#q').className='';
-  $('#bl').hidden=!beg; $('#beg').checked=false;
-  $('#q').textContent=q; $('#ans').value=''; $('#ans').hidden=!input;
-  $('#ok').onclick=()=>{ $('#dlg').close(); done($('#ans').value); };
-  $('#ng').onclick=()=>$('#dlg').close();
-  $('#dlg').showModal();
+function board(key){
+  if (!sh_('広場投稿')) throw new Error('setup を実行してください');
+  const admin = isAdmin_(key), com = read_('広場コメント'), rea = read_('広場リアクション'), ev = read_('予定');
+  const all = read_('広場投稿');
+  return all.filter(p=>canView_(p,key,admin)).reverse().map(p=>{
+    const anon = p.anon==='1', e = ev.find(x=>x.id===p.eid);
+    return { id:p.id, name:anon?'匿名さん':p.name, anon:anon, text:p.text, at:p.created, edited:!!p.updated,
+      scope:p.scope, eid:p.eid, event:p.scope==='event' ? (e?e.date+' '+e.place:'削除された企画') : '',
+      mine:p.uid===key, canDel:p.uid===key||admin,
+      comments: com.filter(c=>c.pid===p.id).map(c=>({reacts: rea.filter(r=>r.pid===c.id).map(r=>({type:r.type, mine:r.uid===key, name:r.name})), id:c.id, parent:c.parent, text:c.text, at:c.created,
+        name: anon && c.uid===p.uid ? '匿名さん' : c.name, canDel:c.uid===key||admin})),
+      reacts: rea.filter(r=>r.pid===p.id).map(r=>({type:r.type, mine:r.uid===key,
+        name: anon && r.uid===p.uid ? '匿名さん' : r.name})) };
+  });
 }
-let busy=false;
-function run(type,d,after){
-  if(busy) return;
-  busy=true; $('#bt').textContent=type?'送信中…':'読み込み中…'; $('#busy').hidden=false;
-  const end = m=>{ busy=false; $('#busy').hidden=true; $('#msg').textContent=m; };
-  const r = google.script.run
-    .withSuccessHandler(x=>{ try { data=x; render(); end(''); if(after)after(); } catch(err) { end('表示エラー：'+err.message); } })
-    .withFailureHandler(e=>{ end(''); $('#q').className='warn'; ask('⚠️ '+e.message,false,()=>{}); });
-  type ? r.act(type,key,d) : r.list(key);
-}
-const fix=t=>String(t).normalize('NFKC').replace(/~/g,'〜').replace(/\b(\d{1,2})(\d{2})\b/g,'$1:$2');
-function day(e){ const d=new Date(e.date+'T00:00'); return (d.getMonth()+1)+'/'+d.getDate()+'('+'日月火水木金土'[d.getDay()]+') '+fix(e.time); }
-function status(e){
-  if(e.state==='cancel') return '中止';
-  if(e.state==='stop') return '募集停止';
-  if(e.past) return '終了';
-  const n=e.members.filter(m=>m.status==='in').length;
-  const lim=e.nolimit?e.max:e.cap;
-  if(!lim) return n<e.cap ? '募集中（残り'+(e.cap-n)+'人）' : '募集中';
-  return n>=lim ? '満員' : '募集中（残り'+(lim-n)+'人）';
-}
-const kind=e=>{ const t=status(e); return t==='中止'?['cancel','中止']:t==='募集停止'?['stop','停止']:t==='満員'?['full','満員']:t==='終了'?['stop','終了']:['open','募集中']; };
-let showEnded=false, types='', onlyMine=false, month=new Date(), picked='', onlyOpen=false;
-month.setDate(1);
-function calendar(){
-  const c=$('#cal'); c.textContent='';
-  const y=month.getFullYear(), m=month.getMonth();
-  const move=n=>{ month=new Date(y,m+n,1); picked=''; render(); };
-  btn('‹',c,()=>move(-1)); el('h2',y+'年'+(m+1)+'月',c); btn('›',c,()=>move(1));
-  [...'日月火水木金土'].forEach(w=>el('div',w,c));
-  for(let i=0;i<month.getDay();i++) el('div','',c);
-  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
-    const ds=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    const b=el('button',d,c,ds===picked?'sel':'');
-    if(ds===new Date().toLocaleDateString('sv')){ b.className+=' today'; el('small','今日',b); }
-    const ev=data.events.filter(e=>e.date===ds);
-    ev.slice(0,2).forEach(e=>el('small',kind(e)[1],b,kind(e)[0]));
-    if(ev.length>2) el('small','他'+(ev.length-2)+'件',b);
-    b.onclick=()=>{ picked=picked===ds?'':ds; if(picked) $('#date').value=ds; render(); };
-  }
-}
-function share(e,head,hint){
-  const names=e.members.filter(m=>m.status==='in').map(m=>m.name).join('、');
-  const t='【'+head+'】\n日時：'+day(e)+'\n会場：'+e.place+'\n定員：'+e.cap+(e.nolimit?(e.max?'〜'+e.max+'名':'名以上'):'名')+(e.memo?'\n'+e.memo:'')+'\n参加者：'+(names||'募集中')+'\n\n'+data.url;
-  $('#text').value=t; $('#line').href='https://line.me/R/share?text='+encodeURIComponent(t);
-  back=scrollY; $('#hint').textContent=hint||''; $('#hint').className=hint?'chg big':''; $('#share').hidden=false; $('#share').scrollIntoView();
-}
-function render(){
-  calendar(); home(); layout();
-  const box=$('#list'); box.textContent='';
-  const now=new Date(), ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'), view=ym(month);
-  const q=page==='cal'?$('#search').value.trim():'';
-  const joined=e=>e.members.some(m=>m.mine&&m.status==='in');
-  const shown=data.events.filter(e=>{
-    if(page==='rec') return e.isOwner;
-    if(page==='fav') return favs.includes(e.id);
-    if(page==='my'){
-      if(tab==='mate') return false;
-      if(tab==='own') return e.isOwner;
-      if(tab==='plan') return !e.past&&e.state!=='cancel'&&e.members.some(m=>m.mine);
-      if(tab==='own') return e.isOwner;
-      if(tab==='fav') return favs.includes(e.id);
-      return e.past&&e.state!=='cancel'&&joined(e)&&(!$('#yr').value||e.date.startsWith($('#yr').value))&&(!$('#mo').value||e.date.slice(5,7)===$('#mo').value);
+function boardAct(type,key,d){
+  if (!key) throw new Error('ページを再読み込みしてください');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const admin = isAdmin_(key), now = Utilities.formatDate(new Date(),'Asia/Tokyo','yyyy-MM-dd HH:mm');
+    const name = clean_(d.name,20) || '名無し';
+    const p = d.id && read_('広場投稿').find(x=>x.id===d.id);
+    if (d.id && (!p || !canView_(p,key,admin))) throw new Error('この投稿は見られません');
+    if (type==='post') {
+      const text = clean_(d.text,500);
+      if (!text) throw new Error('内容を入力してください');
+      if (p && p.uid!==key) throw new Error('編集できるのは本人だけです');
+      const last = read_('広場投稿').filter(x=>x.uid===key).pop();
+      if (!p && last && last.text===text) throw new Error('同じ内容を投稿済みです');
+      const o = p || {id:Utilities.getUuid(), uid:key, created:now};
+      Object.assign(o,{name:name, anon:'', text:text, scope:'all', eid:''});
+      if (p) o.updated = now;
+      write_('広場投稿',o);
+    } else if (!p) {
+      throw new Error('投稿が見つかりません');
+    } else if (type==='del') {
+      if (p.uid!==key && !admin) throw new Error('削除できません');
+      ['広場コメント','広場リアクション'].forEach(n=>read_(n).filter(x=>x.pid===p.id).reverse().forEach(x=>sh_(n).deleteRow(x.row)));
+      sh_('広場投稿').deleteRow(p.row);
+    } else if (type==='comment') {
+      const text = clean_(d.text,200);
+      if (!text) throw new Error('コメントを入力してください');
+      write_('広場コメント',{id:Utilities.getUuid(), pid:p.id, uid:key, text:text, created:now, name:name, parent:d.parent||''});
+    } else if (type==='delComment') {
+      const c = read_('広場コメント').find(x=>x.id===d.cid && x.pid===p.id);
+      if (!c || (c.uid!==key && !admin)) throw new Error('削除できません');
+      sh_('広場コメント').deleteRow(c.row);
+    } else if (type==='react') {
+      if (!REACTS.includes(d.type)) throw new Error('使えないリアクションです');
+      const target = d.cid || p.id; // コメントへの反応は cid
+      if (d.cid && !read_('広場コメント').some(c=>c.id===d.cid && c.pid===p.id)) throw new Error('コメントがありません');
+      const mine = read_('広場リアクション').filter(x=>x.pid===target && x.uid===key); // 一人ひとつ
+      mine.slice().reverse().forEach(x=>sh_('広場リアクション').deleteRow(x.row));
+      if (!mine.some(x=>x.type===d.type)) write_('広場リアクション',{id:Utilities.getUuid(), pid:target, uid:key, type:d.type, created:now, name:name});
     }
-    if(q) return [e.place,e.owner,e.memo,e.etype,e.date].join(' ').includes(q);
-    if(F.type&&e.etype!==F.type) return false;
-    if(F.online&&!e.place.includes('オンライン')) return false;
-    if(F.open&&kind(e)[0]!=='open') return false;
-    const em=e.date.slice(0,7);
-    if(page==='cal'){
-      if(picked) return e.date===picked;
-      if(F.end) return e.past&&em===view;
-      return view<ym(now) ? em===view : !e.past&&em>=view;
-    }
-    return F.end ? e.past : !e.past;
-  });
-  if(page==='my'&&tab==='done') el('h2','参加した回数：'+shown.length+'回',box);
-  news();
-  if(page==='board') return boardView(box);
-  if(page==='my'&&tab==='admin') return adminView(box);
-  if(page==='my') btn('退会する',box,()=>ask('退会すると、今後の参加予定と投稿が消えます。過去の参加記録は「退会した人」として残ります。退会しますか？',false,()=>google.script.run.withSuccessHandler(()=>{ localStorage.clear(); gate(); document.querySelector('main').textContent='退会しました。'; }).withFailureHandler(e=>ask('⚠️ '+e.message,false,()=>{})).member('leave',key,{})),'ic');
-  if(page==='my'&&tab==='icon'){
-    const sec=el('section','',box), name=$('#me').value.trim();
-    el('h2',name?animal(name)+' '+name+'さんのアイコン':'上に名前を入力してください',sec);
-    if(name) ICONS.forEach(i=>{ const who=(data.icons||[]).find(x=>x.icon===i), mine=who&&who.name===name;
-      const b=el('button',who&&!mine?i+' 使用中':i,sec,mine?'p':'');
-      if(who&&!mine){ b.disabled=true; b.style.opacity=.4; } else b.onclick=()=>run('icon',{name:name,icon:i});
-    });
-    return;
-  }
-  if(page==='my'&&tab==='mate'){
-    const c={};
-    data.events.filter(e=>e.past&&e.state!=='cancel'&&joined(e)).forEach(e=>e.members.filter(m=>!m.mine&&m.status==='in').forEach(m=>(c[m.name]=c[m.name]||[]).push(e)));
-    const sec=el('section','',box); el('h2','🤝 同卓',sec);
-    Object.keys(c).sort((a,b)=>c[b].length-c[a].length).forEach(n=>{
-      const d=el('details','',sec); el('summary',animal(n)+' '+n+'さん　'+c[n].length+'回 ›',d);
-      c[n].slice().reverse().forEach(e=>btn('📅 '+e.date.slice(0,4)+'/'+day(e)+' ›',d,()=>jump(e),'row'));
-    });
-    if(!Object.keys(c).length) el('div','終了した参加回があると表示されます',sec);
-    return;
-  }
-  if(!shown.length) el('p','該当する予定はありません',box,'w');
-  const ended=shown.filter(e=>page==='my'&&tab==='own'&&e.past);
-  let fold;
-  if(ended.length){ fold=el('details','',box); el('summary','終了した募集（'+ended.length+'件）',fold); }
-  const hl=(text,parent)=>{ if(!q) return el('span',text,parent); String(text).split(q).forEach((t,i)=>{ if(i) el('mark',q,parent); el('span',t,parent); }); };
-  if(page==='fav') savedPosts(box);
-  shown.forEach(e=>{
-    const s=el('section','',ended.includes(e)?fold:box); s.id='c'+e.id;
-    const tables=Math.floor(e.cap/4)+1;
-    const hd=el('div','',s,'hd '+kind(e)[0]), mn=el('details','',hd,'menu'), star=el('button',favs.includes(e.id)?'★':'☆',hd,'star');
-    star.setAttribute('aria-label','お気に入り');
-    star.onclick=()=>{ const on=!favs.includes(e.id); favs=on?favs.concat(e.id):favs.filter(i=>i!==e.id); store('pf',favs); render(); toast(on?'⭐ お気に入りに保存しました':'保存を解除しました'); };
-    el('b',status(e)+(fresh.includes(e.id)?' 🆕':''),hd); const h=el('h2',day(e),hd,'date'); link('📅に追加',gcal(e),hd).className='b mini';
-    const on=rem.includes(e.id);
-    if(!e.past) btn(on?'🔔 ON':'🔕 OFF',hd,()=>{ rem=on?rem.filter(i=>i!==e.id):rem.concat(e.id); store('pr',rem); render(); toast(on?'リマインドをオフにしました':'前日と当日、アプリを開くとお知らせします'); },'mini');
-    const tag=el('div',{セット:'🀄',勉強会:'📚',大会:'🏆',お楽しみ:'🎉',その他:'🦖'}[e.etype]||'🀄',s,'tag'); el('small',e.etype,tag); if(e.place.includes('オンライン')) { el('div','💻',tag,'pc'); el('small','オンライン',tag); }
-    [['⏰ 締切',(e.due||'').replace('T',' ')],['場所',e.place],['定員',e.nolimit?e.cap+(e.max?'〜'+e.max+'人':'人以上（上限なし）'):e.cap+'人'+(e.no2?'（2卓目なし）':'')],['企画',e.owner+(e.created?'（作成 '+e.created+'）':'')],['📝 メモ',e.memo]].forEach(([k,v])=>{ if(v){ const r=el('div','',s); el('b',k+'：',r); hl(v,r); if(k==='📝 メモ'){ r.className='memo'; if(v.length>60||v.split('\n').length>3){ r.className='memo clamp'; btn('続きを読む',s,function(){ const c=r.className==='memo'; r.className=c?'memo clamp':'memo'; this.textContent=c?'続きを読む':'閉じる'; },'mini'); } } const real=(data.places||[]).find(p=>p.name===v); if(k==='場所'&&real) if(k==='場所'&&v!=='オンライン') link('🗺 地図','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((real||{query:v}).query),r).className='b mini'; if(real&&real.url) r.lastChild&&(r.lastChild.href=real.url); } });
-    
-    if(e.changed) el('div','✏️ 変更がありました\n'+e.changed,s,'chg');
-    ['in','hope'].forEach(st=>{
-      const ms=e.members.filter(m=>m.status===st);
-      if(!ms.length) return;
-      if(st==='hope') el('div','― '+tables+'卓目希望 '+ms.length+'人'+(ms.length>=4?'（'+tables+'卓目が立てられます）':'')+' ―',s);
-      ms.forEach(m=>{
-        const row=el('div','',s);
-        const n=el('span',animal(m.name)+' '+m.name+(m.beg?' 🔰':'')+(showNth?'（'+m.nth+'回目）':''),row);
-        n.onclick=()=>{ showNth=!showNth; render(); };
-        if(m.note) el('small','　💬'+m.note,row);
-        if(m.mine||e.isOwner) btn('ひとこと',row,()=>ask('ひとこと（空欄で削除）',true,t=>run('note',{id:e.id,name:m.name,note:t})));
-        if(m.mine||(e.isOwner&&m.manual)) btn('取消',row,()=>ask(m.name+'さんを取り消しますか？',false,()=>run('remove',{id:e.id,name:m.name})));
-      });
-    });
-    if(e.state==='open' && !e.past && !((e.no2||e.nolimit) && status(e)==='満員')){
-      const full=status(e)==='満員';
-      btn(full?tables+'卓目を希望':'参加する',s,()=>{
-        const name=$('#me').value.trim();
-        if(!name) return ask('あなたの名前を入力してください',true,v=>{ if(!v.trim()) return; $('#me').value=v.trim(); try{ localStorage.pn=v.trim(); }catch(x){} toast('名前を保存しました。もう一度押してください',3000); });
-        try{ localStorage.pn=name; }catch(x){}
-        run('join',{id:e.id,name:name},()=>{ if(!full) return cheer('参加');
-          share(data.events.find(v=>v.id===e.id),tables+'卓目希望です '+name,'👤 企画者は「'+e.owner+'」さんです\n① 下の「コピー」を押す\n② LINEで @ を打って「'+e.owner+'」さんを選ぶ\n③ 貼り付けて送信');
-          ask('📣 '+tables+'卓目が立つようにLINEでメッセージを送ってみよう！\n\n送らないと企画者「'+e.owner+'」さんは気づけません。',false,()=>$('#share').scrollIntoView());
-        });
-      },'p');
-    }
-    el('summary','︙',mn); mn.firstChild&&mn.firstChild.setAttribute('aria-label','メニュー');
-    const pop=el('div','',mn);
-    btn('お知らせ文',pop,()=>share(e,status(e)));
-    btn('シェア',pop,()=>{ const no=()=>share(e,status(e),'LINEで送るか、コピーしてください'); navigator.share?navigator.share({text:day(e)+' '+e.place+'\n'+data.url}).catch(no):no(); });
-    btn('コピーして募集',pop,()=>{ editing=''; fill(e); $('#date').value=''; $('#due').value=''; });
-    if(!e.isOwner) return;
-    btn('代理で追加',pop,()=>ask('名前（複数は「、」で区切る）',true,n=>n&&run('add',{id:e.id,name:n,beg:$('#beg').checked}),true));
-    btn('変更',pop,()=>{ editing=e.id; fill(e); $('#me').value=e.owner; });
-    btn(e.state==='open'?'募集停止':'募集再開',pop,()=>run('state',{id:e.id,state:e.state==='open'?'stop':'open'}));
-    if(e.members.every(m=>m.mine||m.name===e.owner)) btn('削除',pop,()=>ask('この募集を削除しますか？元に戻せません',false,()=>run('delete',{id:e.id})));
-    else if(e.state!=='cancel') btn('中止',pop,()=>ask('中止にしますか？',false,()=>run('state',{id:e.id,state:'cancel'})));
-    if(!e.no2 && !e.nolimit && e.members.some(m=>m.status==='hope')) btn(tables+'卓目を開く',s,()=>run('table',{id:e.id}));
-  });
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return board(key);
 }
-$('#online').onchange=()=>$('#place').value=$('#online').checked?'オンライン':'';
-$('#save').onclick=()=>{
-  if(!$('#me').value.trim()) return ask('企画者の名前を入力してください',true,v=>{ if(!v.trim()) return; $('#me').value=v.trim(); try{ localStorage.pn=v.trim(); }catch(x){} $('#save').onclick(); });
-  const bad=[['#me','あなたの名前'],['#date','日付'],['#place','場所']].filter(([id])=>{ const n=!$(id).value.trim(); $(id).classList.toggle('err',n); return n; });
-  if(bad.length){ $('#msg').textContent='⚠ 入力してください：'+bad.map(b=>b[1]).join('、'); $(bad[0][0]).scrollIntoView({block:'center'}); return; }
-  const d={id:editing,owner:$('#me').value};
-  ['date','place','cap','memo','etype','due'].forEach(k=>d[k]=$('#'+k).value);
-  d.time=$('#sh').value+':'+$('#sm').value+'〜'+($('#eh').value?$('#eh').value+':'+$('#em').value:'未定');
-  d.no2=$('#no2').checked?'1':'';
-  d.mapurl=$('#mapurl').value; d.reqId=reqId;
-  d.nolimit=$('#max').value?'1':'';
-  d.max=Number($('#max').value)||'';
-  const isNew=!editing;
-  run('save',d,()=>{ editing=''; $('#box').open=false; $('#ft').textContent='⊕ 募集する';
-    if(isNew) cheer('企画'); reqId=''; });
-/*['企画ありがとう✌️','役満パワー送っておくね🀄','ナイス企画！配牌も良くなりそう✨','みんなが待ってたやつ🎉','今日のあなたはツモ運MAX🔥']; */
-};
-function fill(e){
-  ['date','place','cap','memo','etype','due'].forEach(k=>$('#'+k).value=e[k]);
-  const t=fix(e.time).split('〜'); setTime('#sh','#sm',t[0]); setTime('#eh','#em',t[1]);
-  $('#no2').checked=e.no2; $('#max').value=e.nolimit?(e.max||'none'):''; openForm();
-}
-const ICONS=[...new Set('🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🐣🐥🦆🦅🦉🦇🐺🐗🐴🦄🐝🐛🦋🐌🐞🐜🦟🦗🦂🐢🐍🦎🦖🦕🐙🦑🦐🦞🦀🐡🐠🐟🐬🐳🐋🦈🐊🐅🐆🦓🦍🦧🐘🦛🦏🐪🐫🦒🦘🐃🐂🐄🐎🐖🐏🐑🦙🐐🦌🐕🐩🐈🐓🦃🦚🦜🦢🦩🐇🦝🦨🦡🦦🦥🐁🐀🦔🐲🐉🍏🍎🍐🍊🍋🍌🍉🍇🍓🍈🍒🍑🥭🍍🥥🥝🍅🥑🌸💮🌹🥀🌺🌻🌼🌷💐🌵🍀🍁🚗🚕🚙🚌🚎🚓🚑🚒🚐🚚🚛🚜🛵🚲🛺🚂🚀🛸😈👿👹👺🤡💀👻👽🤖🎃😺😸😻🌝🌞🌚🧸🀄')];
-function animal(t){ const used=((typeof data!=='undefined'&&data&&data.icons)||[]).map(x=>x.icon), A=ICONS.filter(i=>!used.includes(i)).concat(used).slice(0,Math.max(1,ICONS.length-used.length)); const own=((typeof data!=='undefined'&&data&&data.icons)||[]).find(x=>x.name===t); if(own) return own.icon; return A[[...String(t)].reduce((n,c)=>(n*31+c.codePointAt(0))%997,0)%A.length]; }
-function cheer(k){
-  const w=(data.words||[]).filter(x=>x.kind===k&&x.text), c=$('#cheer');
-  c.textContent='🎊 ✨ 🎉 ✨ 🎊\n\n'+(w.length?w[Math.floor(Math.random()*w.length)].text:'ありがとう✌️')+'\n\n🎉 🀄 🎊';
-  c.hidden=false; c.onclick=()=>c.hidden=true; setTimeout(c.onclick,3500);
-}
-const hint=()=>{ const p=((data&&data.places)||[]).find(p=>p.name===$('#place').value.trim()); $('#ph').hidden=!p; if(p) $('#ph').textContent=p.url?'🗺 登録済みの地図を表示します':'🗺 地図は「'+p.query+'」を表示します';
-  $('#gm').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent($('#place').value.trim()); };
-let more=false;
-function candidates(){
-  const box=$('#cand'), c={}, last={}; box.textContent=''; if(!data) return;
-  (data.places||[]).forEach(p=>c[p.name]=0);
-  data.events.forEach(e=>{ c[e.place]=(c[e.place]||0)+1; if(!last[e.place]||e.date>last[e.place]) last[e.place]=e.date; });
-  const q=$('#place').value.trim(), typing=q&&!(q in c), old=new Date(Date.now()-365*864e5).toLocaleDateString('sv');
-  const all=Object.keys(c).filter(v=>v&&v!=='オンライン'&&v!=='未定'&&(typing?v.includes(q):!last[v]||last[v]>=old))
-    .sort((a,b)=>c[b]-c[a]||String(last[b]||'').localeCompare(String(last[a]||'')));
-  all.slice(0,more?99:5).forEach(v=>btn(v,box,()=>{ $('#place').value=v; hint(); candidates(); },'mini'));
-  if(!more&&all.length>5) btn('もっと見る',box,()=>{ more=true; candidates(); },'mini');
-}
-let reqId='';
-let freshReq=[];
-function newReqs(){ const seen=load('pq')||[]; return ((data&&data.requests)||[]).filter(r=>!r.mine&&!seen.includes(r.id)).map(r=>r.id); }
-function requests(box){
-  const n=newReqs(); if(n.length){ freshReq=n; store('pq',data.requests.map(r=>r.id)); $('#nav-home').dataset.i='🏠'; }
-  const f=el('section','',box), t=el('textarea','',f); t.rows=3; t.maxLength=200; t.placeholder='例：初心者会をまたやってほしい🙌';
-  const l=el('label','匿名で投稿する ',f), a=el('input','',l); a.type='checkbox'; a.style.width='auto';
-  btn('投稿する',f,()=>run('req',{text:t.value,name:$('#me').value,anon:a.checked?'1':''}),'p send'); el('div','',f).style.clear='both';
-  (data.requests||[]).slice().sort((x,y)=>x.done-y.done||y.count-x.count).forEach(r=>{
-    const s=el('section','',box);
-    if(freshReq.includes(r.id)) el('b','🆕 新着',s,'full');
-    if(r.done){ const ev=data.events.find(x=>x.id===r.eid); if(ev) btn('実現しました🎉 企画を見る ›',s,()=>jump(ev),'open'); else el('b','実現しました🎉',s,'open'); }
-    el('div',r.text,s); el('small','投稿：'+r.name+(r.at?'　'+r.at:''),s); el('div','',s);
-    btn((r.voted?'✅':'🙋')+' 私も！ '+r.count,s,()=>run('reqvote',{id:r.id}),r.voted?'p':'');
-    if(!r.done) btn('これで企画する',s,()=>{ reqId=r.id; editing=''; $('#memo').value=r.text; openForm(); });
-    if(r.mine) btn('削除',s,()=>ask('この投稿を削除しますか？',false,()=>run('reqdel',{id:r.id})));
-  });
-}
-$('#place').oninput=()=>{ hint(); more=false; candidates(); };
-const openForm=()=>{ $('#box').style.display=''; $('#box').open=true; $('#mapurl').value=''; candidates(); hint(); $('#box').scrollIntoView(); };
-$('#fab').onclick=openForm;
-$('#close').onclick=()=>{ editing=''; reqId=''; $('#box').open=false; $('#ft').textContent='⊕ 募集する'; };
-const REACTS=['👍','🧡','😆','🥹','😭','😱'];
-let posts=load('pc'), draft={}, limit=20, pending=0, pfav=load('pb')||[], opened={}, picker='', who='', cd={}, exact={};
-const busyInput=()=>/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName);
-function redraw(){ if(!busyInput()) render(); }
-function boardRun(type,d,after){
-  pending++; $('#msg').textContent=type?'送信中…':'更新中…'; $('#msg').className='spin';
-  const end=m=>{ pending--; $('#msg').textContent=m; $('#msg').className=pending?'spin':''; };
-  const r=google.script.run.withSuccessHandler(x=>{ end(''); if(pending) return; posts=x; store('pc',x.slice(0,30)); if(after){ after(); render(); } else redraw(); })
-    .withFailureHandler(e=>{ end('⚠ '+e.message); if(type) setTimeout(()=>boardRun(),0); });
-  type ? r.boardAct(type,key,Object.assign({name:$('#me').value},d)) : r.board(key);
-}
-function needName(fn){
-  if($('#me').value.trim()) return fn();
-  ask('あなたの名前を入力してください',true,v=>{ if(!v.trim()) return; $('#me').value=v.trim(); try{ localStorage.pn=v.trim(); }catch(x){} fn(); });
-}
-function ago(t){
-  const o=String(t).match(/^(\d+)\/(\d+) (\d+):(\d+)$/);
-  const d=o?new Date(new Date().getFullYear(),o[1]-1,o[2],o[3],o[4]):new Date(String(t).replace(' ','T')); if(isNaN(d)) return t;
-  const m=Math.floor((Date.now()-d)/6e4);
-  if(m<1) return 'たった今'; if(m<60) return m+'分前'; if(m<1440) return Math.floor(m/60)+'時間前';
-  return (d.getFullYear()<new Date().getFullYear()?d.getFullYear()+'/':'')+(d.getMonth()+1)+'/'+d.getDate();
-}
-function react(p,type){
-  picker='';
-  needName(()=>{
-    const same=p.reacts.some(r=>r.mine&&r.type===type);
-    p.reacts=p.reacts.filter(r=>!r.mine);
-    if(!same) p.reacts.push({type:type,mine:true,name:$('#me').value.trim()});
-    render(); boardRun('react',{id:p.id,type:type});
-  });
-}
-function postCard(p,box){
-  const s=el('section','',box,'post'), h=el('div','',s,'ph');
-  el('div',animal(p.name),h,'av');
-  const w=el('div','',h,'who'); el('b',p.name,w);
-  const t=el('small','　'+(exact[p.id]?p.at:ago(p.at)),w); t.onclick=()=>{ exact[p.id]=!exact[p.id]; render(); };
-  if(p.mine||p.canDel){
-    const m=el('details','',h,'menu'); el('summary','⋮',m); const pop=el('div','',m);
-    if(p.mine) btn('編集',pop,()=>{ draft={id:p.id,text:p.text}; go('board'); });
-    if(p.canDel) btn('削除',pop,()=>ask('この投稿を削除しますか？',false,()=>boardRun('del',{id:p.id},()=>{})));
-  }
-  el('div',p.text,s,'body');
-  const bar=el('div','',s,'bar'), saved=pfav.includes(p.id), n=p.comments.length;
-  btn('♡',bar,()=>{ picker=picker===p.id?'':p.id; render(); },'ic');
-  btn('💬'+(n?' '+n:''),bar,()=>{ opened[p.id]=!opened[p.id]; render(); },n?'ic on':'ic');
-  btn(saved?'★':'☆',bar,()=>{ pfav=saved?pfav.filter(i=>i!==p.id):pfav.concat(p.id); store('pb',pfav); render(); },saved?'ic on':'ic');
-  if(picker===p.id){ const k=el('div','',s,'pick'); REACTS.forEach(type=>btn(type,k,()=>react(p,type),p.reacts.some(r=>r.mine&&r.type===type)?'p':'')); }
-  const used=REACTS.filter(type=>p.reacts.some(r=>r.type===type));
-  if(used.length){ const l=el('span',used.join(''),bar,'marks'); l.onclick=()=>{ who=who===p.id?'':p.id; render(); }; }
-  if(who===p.id) used.forEach(type=>el('small',type+' '+p.reacts.filter(r=>r.type===type).map(r=>r.name).join('、'),el('div','',s,'time')));
-  let timer;
-  const stop=()=>clearTimeout(timer);
-  s.ontouchstart=()=>{ timer=setTimeout(()=>{ picker=p.id; render(); },500); };
-  s.ontouchmove=s.ontouchend=s.ontouchcancel=stop;
-  if(!opened[p.id]) return;
-  p.comments.forEach(c=>{ const r=el('div','',s,'com'); el('span',animal(c.name),r,'av s'); el('b',' '+c.name,r); el('small','　'+ago(c.at),r,'time'); el('div',c.text,r);
-    if(c.canDel) btn('削除',r,()=>ask('コメントを削除しますか？',false,()=>boardRun('delComment',{id:p.id,cid:c.id},()=>{})),'ic'); });
-  const f=el('div','',s,'line'), inp=el('input','',f); inp.placeholder='返信する'; inp.maxLength=200; inp.value=cd[p.id]||''; inp.oninput=()=>cd[p.id]=inp.value;
-  btn('送信',f,()=>{ const v=(cd[p.id]||'').trim(); if(!v||pending) return; needName(()=>{ inp.blur(); boardRun('comment',{id:p.id,text:v},()=>cd[p.id]=''); }); },'p');
-}
-function savedPosts(box){
-  const list=(posts||[]).filter(p=>pfav.includes(p.id));
-  if(list.length){ const d=el('div','',box); el('h2','保存した投稿',d); list.forEach(p=>postCard(p,d)); el('h2','保存した企画',d); }
-}
-function boardView(box){
-  const f=el('div','',box,'line'), t=el('textarea','',f); t.rows=draft.id?4:1; t.maxLength=500; t.value=draft.text||''; t.placeholder='今なにしてる？'; t.oninput=()=>draft.text=t.value;
-  btn(draft.id?'更新':'投稿',f,()=>{ const v=(draft.text||'').trim(); if(!v||pending) return; needName(()=>{ t.blur(); boardRun('post',{id:draft.id,text:v},()=>draft={}); }); },'p');
-  if(draft.id) btn('やめる',f,()=>{ draft={}; render(); },'ic');
-  btn('🔄 更新',box,()=>boardRun(),'ic');
-  (posts||[]).slice(0,limit).forEach(p=>postCard(p,box));
-  if(posts&&posts.length>limit) btn('もっと見る',box,()=>{ limit+=20; render(); });
-  
-}
-function store(k,v){ try{ localStorage[k]=JSON.stringify(v); }catch(e){} }
-function load(k){ try{ return JSON.parse(localStorage[k]||'null'); }catch(e){ return null; } }
-let favs=load('pf')||[], fresh=[], seen=load('ps'), showHist=false, onlyFav=false, onlyOwn=false;
-function link(text,url,parent){ const a=el('a',text,parent,'b'); a.href=url; a.target='_blank'; return a; }
-function gcal(e){
-  const [a,b]=fix(e.time).split('〜'), start=new Date(e.date+'T'+a);
-  let end=new Date(e.date+'T'+b); if(isNaN(end)) end=new Date(+start+4*36e5); else if(end<=start) end=new Date(+end+864e5);
-  const f=d=>d.getFullYear()+[d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('')+'T'+[d.getHours(),d.getMinutes()].map(n=>String(n).padStart(2,'0')).join('')+'00';
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia/Tokyo&text='+encodeURIComponent('麻雀（'+e.etype+'）'+(e.place==='オンライン'?'オンライン':'＠'+e.place))+'&dates='+f(start)+'/'+f(end)+'&location='+encodeURIComponent(e.place);
-}
-function news(){
-  const ids=data.events.filter(e=>!e.past).map(e=>e.id);
-  if(!news.done){ fresh=seen?ids.filter(i=>!seen.includes(i)):[]; store('ps',ids); news.done=true; }
-  const box=$('#news'); box.textContent='';
-  if(fresh.length) el('div','🆕 前回から新しい募集が'+fresh.length+'件',box);
-  data.events.forEach(e=>{
-    const days=(new Date(e.date+'T00:00')-new Date().setHours(0,0,0,0))/864e5;
-    if(e.state!=='cancel' && rem.includes(e.id) && (days===0||days===1)) btn('🔔 '+(days?'明日':'今日')+'の予定：'+day(e)+' ›',box,()=>jump(e),'row');
-    const left=e.due?new Date(e.due)-new Date():0;
-    if(e.state==='open' && left>0 && left<864e5) btn('⏰ もうすぐ締切：'+day(e)+' ›',box,()=>jump(e),'row');
-  });
-
-}
-let page='home', timer, tab='plan', back=0, rem=load('pr')||[], F={};
-const PAGES={home:'🏠 ホーム',cal:'📅 カレンダー',board:'💬 トーク',fav:'⭐ お気に入り',my:'👤 マイページ'};
-const TABS={plan:'参加予定',own:'自分の募集',done:'終了',mate:'同卓',icon:'アイコン'};
-function jump(e){ go('cal'); picked=e.date; render(); const c=document.getElementById('c'+e.id); if(c){ c.scrollIntoView({behavior:'smooth'}); c.classList.add('hit'); } }
-function toast(t,ms){ $('#toast').textContent=t; clearTimeout(timer); timer=setTimeout(()=>$('#toast').textContent='',ms||2000); }
-function paint(){
-  document.querySelectorAll('.ty').forEach(b=>b.classList.toggle('p',b.textContent===F.type));
-  $('#only').className=F.open?'p':''; $('#ended').className=F.end?'p':''; $('#onl').className=F.online?'p':'';
-  if(data) render();
-}
-function reset(){ F={}; picked=''; $('#search').value=''; $('#yr').value=''; $('#mo').value='';  month=new Date(); month.setDate(1); }
-function go(p,t){ $('#box').open=false; editing=''; reqId=''; if(p==='board'||p==='fav') setTimeout(()=>boardRun(),0); page=p; tab=t||'plan'; reset(); $('#share').hidden=true; paint(); scrollTo(0,0); }
-function layout(){
-  const show=(id,on)=>$(id).style.display=on?'':'none';
-  show('#home',page==='home'); show('#news',page==='home'); show('#list',page!=='home'); show('#search',page==='cal'); show('#fab',page==='cal'); show('#nm',page==='my'); show('#cal',page==='cal');
-  show('#types',page==='cal'); show('#box',$('#box').open);
-  show('#tabs',page==='my'); show('#ym',page==='my'&&tab==='done'); show('#page',page!=='home'&&page!=='board');
-  const nm=$('#me').value.trim();
-  document.body&&document.body.classList.toggle('plain',page==='board');
-  if(page==='board'&&data.latest) store('pl',data.latest);
-  $('#nav-board').classList.toggle('dot',!!data.latest&&data.latest!==load('pl'));
-  $('#page').textContent=page==='my'&&nm?animal(nm)+' '+nm+'さんのマイページ':PAGES[page]||'💡 企画リクエスト';
-  const t=$('#tabs'); t.textContent='';
-  Object.keys(TABS).forEach(k=>btn(TABS[k],t,()=>{ tab=k; render(); },k===tab?'p':''));
-    $('#nav-my').dataset.i=nm?animal(nm):'🐣';
-  Object.keys(PAGES).forEach(k=>$('#nav-'+k).className=k===page?'p':'');
-}
-function home(){
-  const h=$('#home'); h.textContent='';
-    const d=el('section','',h), m=new Date(), ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-  const list=data.events.filter(e=>e.state!=='cancel'&&e.date.startsWith(ymd(m).slice(0,7)));
-el('h2','今月のPono',d);
-  const n=el('div','',d,'nums');
-  [['募集中',list.filter(e=>kind(e)[0]==='open').length,()=>{ go('cal'); F.open=true; paint(); }],
-   ['参加予定',data.events.filter(e=>!e.past&&e.state!=='cancel'&&e.members.some(x=>x.mine)).length,()=>go('my','plan')],
-   ['開催済み',list.filter(e=>e.past).length,()=>{ go('cal'); F.end=true; paint(); }]].forEach(([k,v,f])=>{ const c=el('div',k,n); el('b',v,c); c.onclick=f; });
-  el('h2','今後7日間の予定',d);
-  const limit=new Date(); limit.setDate(limit.getDate()+6);
-  const week=data.events.filter(e=>e.state!=='cancel'&&!e.past&&e.date<=ymd(limit));
-  if(!week.length) el('div','予定はありません',d);
-  week.forEach(e=>btn('📅 '+day(e)+'　'+e.etype+(e.place.includes('オンライン')?'・オンライン':'')+' ›',d,()=>jump(e),'row'));
-}
-$('#only').onclick=()=>{ F.open=!F.open; F.end=false; paint(); };
-$('#ended').onclick=()=>{ F.end=!F.end; F.open=false; picked=''; paint(); };
-$('#onl').onclick=()=>{ F.online=!F.online; paint(); };
-document.querySelectorAll('.ty').forEach(b=>b.onclick=()=>{ F.type=F.type===b.textContent?'':b.textContent; paint(); });
-$('#search').oninput=()=>{ if(data) render(); };
-$('#yr').onchange=$('#mo').onchange=()=>render();
-opt('#yr','','すべての年'); for(let y=2026;y<=new Date().getFullYear()+1;y++) opt('#yr',y,y+'年');
-opt('#mo','','すべての月'); for(let i=1;i<=12;i++) opt('#mo',String(i).padStart(2,'0'),i+'月');
-$('#back').onclick=()=>{ $('#share').hidden=true; scrollTo(0,back); };
-let sx, sy;
-document.addEventListener('touchstart',e=>{ sx=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)?null:e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
-document.addEventListener('touchend',e=>{
-  if(sx===null||sx===undefined||$('#dlg').open) return;
-  const x=e.changedTouches[0].clientX-sx, y=e.changedTouches[0].clientY-sy;
-  if(Math.abs(x)<80||Math.abs(x)<Math.abs(y)*2) return;
-  const P=Object.keys(PAGES), i=P.indexOf(page)+(x<0?1:-1);
-  if(P[i]) go(P[i]);
-},{passive:true});
-Object.keys(PAGES).forEach(k=>{ const b=el('button',PAGES[k].split(' ')[1],document.querySelector('nav')); b.id='nav-'+k; b.dataset.i=PAGES[k].split(' ')[0]; b.onclick=()=>go(k); });
-$('#search').onkeydown=e=>{ if(e.key==='Enter') $('#search').blur(); };
-const typing=on=>e=>{ if(/^(search|text|number|)$/.test(e.target.type||'')||e.target.tagName==='TEXTAREA') document.body.classList.toggle('typing',on); };
-document.addEventListener('focusin',typing(true)); document.addEventListener('focusout',typing(false));
-$('#title').onclick=()=>go('home');
-$('#top').onclick=()=>scrollTo({top:0,behavior:'smooth'});
-$('#copy').onclick=()=>{ $('#text').select(); document.execCommand('copy'); $('#msg').textContent='コピーしました'; };
-function memberRun(type,uid){
-  google.script.run.withSuccessHandler(x=>{ members=x; render(); }).withFailureHandler(e=>ask('⚠️ '+e.message,false,()=>{})).member(type,key,{uid:uid});
-}
-let members=null;
-function adminView(box){
-  if(!members){ el('p','読み込み中…',box); return memberRun('list'); }
-  const label={pending:'承認待ち',ok:'利用中',rest:'お休み',left:'退会'};
-  members.slice().sort((a,b)=>(b.status==='pending')-(a.status==='pending')).forEach(m=>{
-    const s=el('section','',box); el('b',m.name+(m.role==='admin'?'（管理者）':''),s); el('div',label[m.status]+'／最後に開いた日 '+m.seen,s);
-    if(m.status!=='ok') btn('承認する',s,()=>memberRun('ok',m.uid),'p');
-    if(m.status==='ok') btn('お休み',s,()=>memberRun('rest',m.uid));
-    if(m.status!=='left') btn('退会',s,()=>ask(m.name+'さんを退会にしますか？',false,()=>memberRun('left',m.uid)));
-    if(m.status==='ok'&&!m.role) btn('管理者にする',s,()=>ask(m.name+'さんを管理者にしますか？',false,()=>memberRun('admin',m.uid)));
-  });
-}
-async function start(){
-  const fail=t=>{ $('#busy').hidden=true; $('#msg').textContent=t; };
-  if(!GAS_URL) return fail('GAS_URL を設定してください');
-  try{
-    await liff.init({liffId:LIFF_ID});
-    if(!liff.isLoggedIn()) return liff.login({redirectUri:location.href});
-    ME=await api('me');
-    $('#me').value=ME.name; $('#me').readOnly=true; try{ localStorage.pn=ME.name; }catch(x){}
-    if(ME.admin) TABS.admin='⚙️管理';
-    run();
-  }catch(e){ fail(e.message); }
-}
-start();
-</script></body></html>
