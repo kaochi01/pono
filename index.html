@@ -142,9 +142,12 @@ main>#meb,#bell{top:8px;width:36px;height:36px;padding:0;margin:0;display:flex;a
 main>#meb{left:14px}#bell{right:14px;font-size:22px}
 button.next{display:flex;justify-content:center;align-items:baseline;gap:12px;width:100%;margin:12px 0;padding:10px;background:#fff5f9;border:1px solid #f3c1d3;border-radius:14px}
 .next b{font-size:11px;letter-spacing:.2em;color:#c94577}.next span{font-size:18px;font-weight:bold;color:#5b3a4e}
-.flow{overflow:hidden;white-space:nowrap;background:#fff;border:1px solid #f3c1d3;border-radius:99px;padding:7px 0;font-size:13px}
+.flow{overflow:hidden;white-space:nowrap;margin:14px 0 0;padding:4px 0;border-top:1px solid #f3c1d3;border-bottom:1px solid #f3c1d3;background:#ffffffb3}
 .flow>div{display:inline-block;padding-left:100%;animation:flow linear infinite}@keyframes flow{to{transform:translateX(-100%)}}
-@media (prefers-reduced-motion:reduce){.flow{white-space:normal;border-radius:14px;padding:7px 12px}.flow>div{padding:0;animation:none}}
+.flow span{display:inline-block;margin-right:56px;font-size:12px;color:#8c6478;cursor:pointer;vertical-align:middle}
+.flow i{font-style:normal;font-size:10px;color:#c94577;border:1px solid #f3c1d3;border-radius:99px;padding:0 7px;margin-right:8px}
+.flow small{font-size:10px;color:#b08b9d;margin-left:8px}
+@media (prefers-reduced-motion:reduce){.flow{white-space:normal}.flow>div{padding:0 8px;animation:none}.flow span{display:block;margin:4px 0}}
 .kv{line-height:28px}.kv a.b.mini{margin:0 0 0 6px;padding:0 10px;line-height:22px}
 .foot{display:flex;align-items:flex-end;gap:8px}.foot .mk{margin-left:auto}
 .dr{clear:both;display:flex;align-items:center;gap:8px}.dr h2.date{margin:4px 0;font-size:16px}.dr a.b.mini{flex:none;margin:0}
@@ -154,6 +157,14 @@ button.next{display:flex;justify-content:center;align-items:baseline;gap:12px;wi
 .kinds{display:flex;gap:8px}.kinds button{flex:1}
 section details details{box-shadow:none;background:#fff5f9;padding:8px 12px;margin-top:10px}
 .lines{white-space:pre-line}.sm{font-size:12px}
+#search{margin:4px 0 0}#fab{margin:4px 0 0}
+.note{display:block;font-size:12px;color:#8c8c8c;line-height:1.7;margin-bottom:10px}
+label.sw{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;padding:10px 14px;background:#fff5f9;border-radius:14px;font-size:13px}
+label.sw input{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:26px;margin:0;padding:0;border:0;border-radius:99px;background:#ddd;position:relative}
+label.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .2s}
+label.sw input:checked{background:#c94577}label.sw input:checked::after{left:21px}
+.dr a.b.mini{font-size:18px;line-height:24px;width:30px;padding:0;text-align:center;border-radius:50%}
+.friend{display:block;color:#c94577;font-size:13px}
 </style></head><body><main><div id="busy" role="status"><i>中</i><span id="bt"></span></div><dialog id="dlg"><p id="q"></p><input id="ans"><label id="bl" hidden><input id="beg" type="checkbox" style="width:auto"> 🔰 初心者マークを付ける<br></label><button id="ok" class="p">OK</button><button id="ng">やめる</button></dialog>
 <h1 id="title" aria-label="PONO ホーム"><span class="logo">PONO</span></h1><button id="meb" class="av" aria-label="自分のプロフィール"></button><button id="bell" aria-label="お知らせ">🔔</button><button id="plus" aria-label="投稿する">＋</button><input id="search" type="search" enterkeyhint="search" placeholder="🔍 場所・企画者・メモを検索">
 <label class="w" id="nm">あなたの名前<input id="me" maxlength="20"></label>
@@ -321,7 +332,7 @@ function render(){
     const hd=el('div','',s,'hd '+kind(e)[0]), mn=el('details','',hd,'menu'), star=el('button',favs.includes(e.id)?'★':'☆',hd,'star');
     star.setAttribute('aria-label','お気に入り');
     star.onclick=()=>{ const on=!favs.includes(e.id); favs=on?favs.concat(e.id):favs.filter(i=>i!==e.id); store('pf',favs); render(); toast(on?'⭐ お気に入りに保存しました':'保存を解除しました'); };
-    el('b',status(e)+(fresh.includes(e.id)?' 🆕':''),hd); const dr=el('div','',hd,'dr'); el('h2',day(e),dr,'date'); link('📅に追加',gcal(e),dr).className='b mini';
+    el('b',status(e)+(fresh.includes(e.id)?' 🆕':''),hd); const dr=el('div','',hd,'dr'); el('h2',day(e),dr,'date'); const add=link('＋',gcal(e),dr); add.className='b mini'; add.setAttribute('aria-label','カレンダーに追加');
     const tag=el('div',{セット:'🀄',勉強会:'📚',大会:'🏆',お楽しみ:'🎉',その他:'🦖'}[e.etype]||'🀄',s,'tag'); el('small',e.etype,tag); if(e.place.includes('オンライン')) { el('div','💻',tag,'pc'); el('small','オンライン',tag); }
     [['⏰ 締切',dt(e.due)],['場所',e.place],['定員',e.nolimit?e.cap+(e.max?'〜'+e.max+'人':'人以上（上限なし）'):e.cap+'人'+(e.no2?'（2卓目なし）':'')],['企画',e.owner],['メモ',e.memo]].forEach(([k,v])=>{ if(v){ const r=el('div','',s,'kv'); el('b',k+'：',r); hl(v,r); if(k==='メモ'){ r.className='kv memo'; if(v.length>60||v.split('\n').length>3){ r.className='kv memo clamp'; btn('続きを読む',s,function(){ const c=r.className==='kv memo'; r.className=c?'kv memo clamp':'kv memo'; this.textContent=c?'続きを読む':'閉じる'; },'mini'); } } const real=(data.places||[]).find(p=>p.name===v); if(k==='場所'&&real) if(k==='場所'&&v!=='オンライン') link('🗺 地図','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((real||{query:v}).query),r).className='b mini'; if(real&&real.url) r.lastChild&&(r.lastChild.href=real.url); } });
     
@@ -520,9 +531,11 @@ function profile(name){
   const b=$('#prof'); b.textContent=''; const c=el('div','',b,'pbox'); btn('✕',c,()=>b.hidden=true,'x');
   face(el('div',animal(name),c,'av'),name); el('h2',name,c);
   if(name!==$('#me').value){
-    const on=mates.includes(name);
-    btn(on?'雀友を解除する':'＋ 雀友に追加',c,()=>{ mates=on?mates.filter(n=>n!==name):mates.concat(name); store('pm',mates); profile(name); render(); },on?'':'p');
-    el('small','雀友はあなただけに見えます。相手に通知はいきません',el('div','',c));
+    if(mates.includes(name)) el('span','🧡 雀友',c,'friend');
+    else {
+      btn('＋ 雀友に追加',c,()=>{ mates=mates.concat(name); store('pm',mates); profile(name); render(); },'p');
+      el('small','雀友はあなただけに見えます。相手に通知はいきません',el('div','',c));
+    }
   }
   const pf=el('div','',c); if(profs) showProf(name,pf); else loadProfs(()=>{ if(!b.hidden) profile(name); });
   const live=data.events.filter(e=>!e.past&&e.state!=='cancel');
@@ -592,6 +605,7 @@ function years(v){
 }
 function showProf(name,box){
   const d=profOf(name);
+  if(!FIELDS.some(([k])=>d[k])) return el('div','プロフィールはまだないよ',box,'prow');
   FIELDS.forEach(([k,label,type])=>{
     if(!d[k]) return;
     const r=el('div','',box,'prow'); el('small',type==='month'?'麻雀歴':label,r);
@@ -602,8 +616,7 @@ function showProf(name,box){
 function profForm(box){
   if(!profs){ el('p','読み込み中…',box); return loadProfs(render); }
   if(!pdraft) pdraft=Object.assign({},profOf($('#me').value));
-  const s=el('section','',box); el('small','すべて任意です。入力した項目だけ表示します。ホームにも流れます。',s);
-  const hl=el('label','ホームに流さない ',el('div','',s)), hc=el('input','',hl); hc.type='checkbox'; hc.style.width='auto'; hc.checked=!!pdraft.noflow; hc.onchange=()=>pdraft.noflow=hc.checked?'1':'';
+  const s=el('section','',box); el('small','すべて任意です。入力した項目だけ表示します。ホームにも流れます。',s,'note');
   FIELDS.forEach(([k,label,type])=>{
     const w=el('div','',s), l=el('label',label,w);
     if(type==='days'){
@@ -617,6 +630,7 @@ function profForm(box){
     else { i.maxLength=100; if(k==='player'){ const dl=el('datalist','',l); dl.id='players'; (data.teams||[]).forEach(x=>x.player&&(el('option','',dl).value=x.player)); i.setAttribute('list','players'); } }
     i.value=pdraft[k]||''; i.oninput=i.onchange=()=>pdraft[k]=i.value;
   });
+  const sw=el('label','ホームに流さない',s,'sw'), hc=el('input','',sw); hc.type='checkbox'; hc.checked=!!pdraft.noflow; hc.onchange=()=>pdraft.noflow=hc.checked?'1':'';
   btn('保存する',s,()=>loadProfs(()=>{ pdraft=null; toast('プロフィールを保存しました'); render(); },'saveProfile',{profile:pdraft}),'p');
 }
 function oshi(){
@@ -690,10 +704,11 @@ const FLOW=[['word','名言'],['food','好きな食べ物'],['yaku','好きな�
 function ticker(parent){
   const today=new Date().toLocaleDateString('sv'), hash=t=>[...today+t].reduce((n,c)=>Math.imul(n^c.codePointAt(0),16777619)>>>0,2166136261), items=[];
   (profs||[]).forEach(p=>{ const d=p.data||{}; if(d.noflow) return; const f=FLOW.filter(([k])=>d[k]); if(!f.length) return;
-    const [k,label]=f[(hash(p.name)>>>8)%f.length]; items.push({h:hash(p.name+k), t:(k==='word'?'「'+d[k]+'」':label+'：'+d[k])+' 〜 by '+p.name}); });
+    const [k,label]=f[(hash(p.name)>>>8)%f.length]; items.push({h:hash(p.name+k), label:label, text:d[k], name:p.name}); });
   if(!items.length) return;
-  const text=items.sort((a,b)=>a.h-b.h).slice(0,10).map(x=>x.t).join('　　🀄　　');
-  const line=el('div',text,el('div','',parent,'flow')), sec=12+text.length*.25;
+  const list=items.sort((a,b)=>a.h-b.h).slice(0,10), line=el('div','',el('div','',parent,'flow'));
+  list.forEach(x=>{ const t=el('span','',line); el('i',x.label,t); el('b',x.text,t).style.fontWeight='normal'; el('small','by '+x.name,t); t.onclick=()=>profile(x.name); });
+  const sec=16+list.reduce((n,x)=>n+x.label.length+x.text.length+x.name.length+10,0)*.3;
   line.style.animationDuration=sec+'s'; line.style.animationDelay='-'+(Date.now()/1000%sec)+'s';
 }
 function teams(){ const t=[...new Set(((data&&data.teams)||[]).map(x=>x.team))]; return t.length?t:TEAMS; }
@@ -751,7 +766,6 @@ function layout(){
 }
 function home(){
   const h=$('#home'); h.textContent='';
-  ticker(h);
     const d=el('section','',h), m=new Date(), ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   const list=data.events.filter(e=>e.state!=='cancel'&&e.date.startsWith(ymd(m).slice(0,7)));
 el('h2','今月のPono',d);
@@ -765,6 +779,7 @@ el('h2','今月のPono',d);
   const week=data.events.filter(e=>e.state!=='cancel'&&!e.past&&e.date<=ymd(limit));
   if(!week.length) el('div','予定はありません',d);
   week.forEach(e=>btn(day(e)+'　'+e.etype+(e.place.includes('オンライン')?'・オンライン':'')+' ›',d,()=>jump(e),'row'));
+  ticker(h);
 }
 $('#only').onclick=()=>{ F.open=!F.open; F.end=false; paint(); };
 $('#ended').onclick=()=>{ F.end=!F.end; F.open=false; picked=''; paint(); };
