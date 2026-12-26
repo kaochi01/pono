@@ -124,8 +124,16 @@ h1#title{background:none;padding:6px 0}
 @keyframes glowbox{0%,100%{box-shadow:0 0 3px #d51b7055}50%{box-shadow:0 0 12px 3px #ff5fa866;filter:brightness(1.05)}}
 @media (prefers-reduced-motion:reduce){.logo,.logo::after{animation:none}}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+h1#title{margin:0 0 6px}.logo{font-size:17px;padding:2px 18px;border-radius:10px}main>#meb{position:absolute;top:10px;left:14px;width:36px;height:36px;padding:0;margin:0}#bell{position:absolute;top:10px;right:10px;background:none;font-size:22px;margin:0}main{position:relative;padding-top:8px}
+#bell.dot::after{content:"";position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#e03131}
+#plus{position:fixed;right:16px;bottom:140px;width:56px;height:56px;border-radius:50%;background:#c94577;color:#fff;font-size:28px;z-index:4;box-shadow:0 4px 12px #0004}
+body.plain #page{display:none}.post .body,.post .marks,.post .bar{margin-left:52px}.com{margin-left:52px}.com.re{margin-left:70px}
+#only,#ended{display:none}.mk{text-align:right;color:#aaa;font-size:10px}
+input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:44px;background:#fff}
+button.x{float:right;background:#eee;color:#888;border-radius:50%;width:34px;height:34px;padding:0}
+.av.new{position:relative}.av.new::after{content:"NEW";position:absolute;bottom:-4px;right:-8px;background:#e03131;color:#fff;font:bold 8px/1.4 sans-serif;border-radius:4px;padding:0 3px}
 </style></head><body><main><div id="busy" role="status"><i>中</i><span id="bt"></span></div><dialog id="dlg"><p id="q"></p><input id="ans"><label id="bl" hidden><input id="beg" type="checkbox" style="width:auto"> 🔰 初心者マークを付ける<br></label><button id="ok" class="p">OK</button><button id="ng">やめる</button></dialog>
-<h1 id="title" aria-label="PONO ホーム"><span class="logo">PONO</span></h1><input id="search" type="search" enterkeyhint="search" placeholder="🔍 場所・企画者・メモを検索">
+<h1 id="title" aria-label="PONO ホーム"><span class="logo">PONO</span></h1><button id="meb" class="av" aria-label="自分のプロフィール"></button><button id="bell" aria-label="お知らせ">🔔</button><button id="plus" aria-label="投稿する">＋</button><input id="search" type="search" enterkeyhint="search" placeholder="🔍 場所・企画者・メモを検索">
 <label class="w" id="nm">あなたの名前<input id="me" maxlength="20"></label>
 <div id="msg" role="status">読み込み中…</div>
 <div id="share" hidden><p id="hint"></p><textarea id="text" rows="8"></textarea>
@@ -228,7 +236,7 @@ function calendar(){
 }
 function share(e,head,hint){
   const names=e.members.filter(m=>m.status==='in').map(m=>m.name).join('、');
-  const t='【'+head+'】\n日時：'+day(e)+'\n会場：'+e.place+'\n定員：'+e.cap+(e.nolimit?(e.max?'〜'+e.max+'名':'名以上'):'名')+(e.memo?'\n'+e.memo:'')+'\n参加者：'+(names||'募集中')+'\n\n'+data.url;
+  const t='【'+head+'】\n日時：'+day(e)+'\n会場：'+e.place+'\n定員：'+e.cap+(e.nolimit?(e.max?'〜'+e.max+'名':'名以上'):'名')+(e.memo?'\n'+e.memo:'')+'\n参加者：'+(names||'募集中')+'\n\n'+('https://miniapp.line.me/'+LIFF_ID);
   $('#text').value=t; $('#line').href='https://line.me/R/share?text='+encodeURIComponent(t);
   back=scrollY; $('#hint').textContent=hint||''; $('#hint').className=hint?'chg big':''; $('#share').hidden=false; $('#share').scrollIntoView();
 }
@@ -265,26 +273,8 @@ function render(){
   if(page==='fav') mateList(box);
   if(page==='board') return boardView(box);
   if(page==='my'&&tab==='admin') return adminView(box);
-  if(page==='my'&&tab==='set'){
-    const sec=el('details','',el('section','',box)), name=$('#me').value.trim(); el('summary','アイコンを選ぶ',sec);
-    face(el('div',animal(name),sec,'av'),name);
-    if((data.pics||{})[name]) btn('LINEのアイコンにする',sec,()=>run('icon',{name:name,icon:''}),'p');
-    if(name) ICONS.forEach(i=>{ const who=(data.icons||[]).find(x=>x.icon===i), mine=who&&who.name===name;
-      const b=el('button',who&&!mine?i+' 使用中':i,sec,mine?'p':'');
-      if(who&&!mine){ b.disabled=true; b.style.opacity=.4; } else b.onclick=()=>run('icon',{name:name,icon:i});
-    });
-    profForm(box); leaveView(box); return;
-  }
-  if(page==='my'&&tab==='done'){
-    const c={};
-    data.events.filter(e=>e.past&&e.state!=='cancel'&&joined(e)).forEach(e=>e.members.filter(m=>!m.mine&&m.status==='in').forEach(m=>(c[m.name]=c[m.name]||[]).push(e)));
-    const sec=el('section','',box); sec.className='res'; el('h2','🤝 同卓',sec);
-    Object.keys(c).sort((a,b)=>c[b].length-c[a].length).forEach(n=>{
-      const d=el('details','',sec); el('summary',animal(n)+' '+n+'さん　'+c[n].length+'回 ›',d);
-      c[n].slice().reverse().forEach(e=>btn('📅 '+e.date.slice(0,4)+'/'+day(e)+' ›',d,()=>jump(e),'row'));
-    });
-    if(!Object.keys(c).length) el('div','終了した参加回があると表示されます',sec);
-  }
+  if(page==='my'&&tab==='set'){ profForm(box); leaveView(box); return; }
+
   if(!shown.length) el('p','該当する予定はありません',box,'w');
   const ended=shown.filter(e=>page==='my'&&tab==='own'&&e.past);
   let fold;
@@ -298,10 +288,8 @@ function render(){
     star.setAttribute('aria-label','お気に入り');
     star.onclick=()=>{ const on=!favs.includes(e.id); favs=on?favs.concat(e.id):favs.filter(i=>i!==e.id); store('pf',favs); render(); toast(on?'⭐ お気に入りに保存しました':'保存を解除しました'); };
     el('b',status(e)+(fresh.includes(e.id)?' 🆕':''),hd); const h=el('h2',day(e),hd,'date'); link('📅に追加',gcal(e),hd).className='b mini';
-    const on=rem.includes(e.id);
-    if(!e.past) btn(on?'🔔 ON':'🔕 OFF',hd,()=>{ rem=on?rem.filter(i=>i!==e.id):rem.concat(e.id); store('pr',rem); render(); toast(on?'リマインドをオフにしました':'前日と当日、アプリを開くとお知らせします'); },'mini');
     const tag=el('div',{セット:'🀄',勉強会:'📚',大会:'🏆',お楽しみ:'🎉',その他:'🦖'}[e.etype]||'🀄',s,'tag'); el('small',e.etype,tag); if(e.place.includes('オンライン')) { el('div','💻',tag,'pc'); el('small','オンライン',tag); }
-    [['⏰ 締切',(e.due||'').replace('T',' ')],['場所',e.place],['定員',e.nolimit?e.cap+(e.max?'〜'+e.max+'人':'人以上（上限なし）'):e.cap+'人'+(e.no2?'（2卓目なし）':'')],['企画',e.owner+(e.created?'（作成 '+e.created+'）':'')],['メモ',e.memo]].forEach(([k,v])=>{ if(v){ const r=el('div','',s); el('b',k+'：',r); hl(v,r); if(k==='メモ'){ r.className='memo'; if(v.length>60||v.split('\n').length>3){ r.className='memo clamp'; btn('続きを読む',s,function(){ const c=r.className==='memo'; r.className=c?'memo clamp':'memo'; this.textContent=c?'続きを読む':'閉じる'; },'mini'); } } const real=(data.places||[]).find(p=>p.name===v); if(k==='場所'&&real) if(k==='場所'&&v!=='オンライン') link('🗺 地図','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((real||{query:v}).query),r).className='b mini'; if(real&&real.url) r.lastChild&&(r.lastChild.href=real.url); } });
+    [['⏰ 締切',(e.due||'').replace('T',' ')],['場所',e.place],['定員',e.nolimit?e.cap+(e.max?'〜'+e.max+'人':'人以上（上限なし）'):e.cap+'人'+(e.no2?'（2卓目なし）':'')],['企画',e.owner],['メモ',e.memo]].forEach(([k,v])=>{ if(v){ const r=el('div','',s); el('b',k+'：',r); hl(v,r); if(k==='メモ'){ r.className='memo'; if(v.length>60||v.split('\n').length>3){ r.className='memo clamp'; btn('続きを読む',s,function(){ const c=r.className==='memo'; r.className=c?'memo clamp':'memo'; this.textContent=c?'続きを読む':'閉じる'; },'mini'); } } const real=(data.places||[]).find(p=>p.name===v); if(k==='場所'&&real) if(k==='場所'&&v!=='オンライン') link('🗺 地図','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((real||{query:v}).query),r).className='b mini'; if(real&&real.url) r.lastChild&&(r.lastChild.href=real.url); } });
     
     if(e.changed) el('div','✏️ 変更がありました\n'+e.changed,s,'chg');
     ['in','hope'].forEach(st=>{
@@ -318,6 +306,7 @@ function render(){
         if(m.mine||(e.isOwner&&m.manual)) btn('取消',row,()=>ask(m.name+'さんを取り消しますか？',false,()=>run('remove',{id:e.id,name:m.name})));
       });
     });
+    if(e.created) el('div','作成 '+e.created,s,'mk');
     if(e.state==='open' && !e.past && !((e.no2||e.nolimit) && status(e)==='満員')){
       const full=status(e)==='満員';
       btn(full?tables+'卓目を希望':'参加する',s,()=>{
@@ -333,7 +322,7 @@ function render(){
     el('summary','︙',mn); mn.firstChild&&mn.firstChild.setAttribute('aria-label','メニュー');
     const pop=el('div','',mn);
     btn('お知らせ文',pop,()=>share(e,status(e)));
-    btn('シェア',pop,()=>{ const no=()=>share(e,status(e),'LINEで送るか、コピーしてください'); navigator.share?navigator.share({text:day(e)+' '+e.place+'\n'+data.url}).catch(no):no(); });
+    btn('シェア',pop,()=>{ const no=()=>share(e,status(e),'LINEで送るか、コピーしてください'); navigator.share?navigator.share({text:day(e)+' '+e.place+'\n'+('https://miniapp.line.me/'+LIFF_ID)}).catch(no):no(); });
     btn('コピーして募集',pop,()=>{ editing=''; fill(e); $('#date').value=''; $('#due').value=''; });
     if(!e.isOwner) return;
     btn('代理で追加',pop,()=>ask('名前（複数は「、」で区切る）',true,n=>n&&run('add',{id:e.id,name:n,beg:$('#beg').checked}),true));
@@ -367,7 +356,7 @@ function fill(e){
   $('#no2').checked=e.no2; $('#max').value=e.nolimit?(e.max||'none'):''; openForm();
 }
 const ICONS=[...'🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🦆🦅🦉🐺🐗🐴🦄🐢🐙🐬🐳🐠🐘🦒🦓🐑🐐🦌🐕🐈🦜🦢🦩🐇🦝🦦🦥🦔🐲🦖'];
-function animal(t){ const used=((typeof data!=='undefined'&&data&&data.icons)||[]).map(x=>x.icon).filter(x=>x), A=ICONS.filter(i=>!used.includes(i)).concat(used).slice(0,Math.max(1,ICONS.length-used.length)); const own=((typeof data!=='undefined'&&data&&data.icons)||[]).find(x=>x.name===t); if(own&&own.icon) return own.icon; return A[[...String(t)].reduce((n,c)=>(n*31+c.codePointAt(0))%997,0)%A.length]; }
+function animal(t){ const used=((typeof data!=='undefined'&&data&&data.icons)||[]).map(x=>x.icon).filter(x=>x), A=ICONS.filter(i=>!used.includes(i)).concat(used).slice(0,Math.max(1,ICONS.length-used.length)); const own=((typeof data!=='undefined'&&data&&data.icons)||[]).find(x=>x.name===t);  return A[[...String(t)].reduce((n,c)=>(n*31+c.codePointAt(0))%997,0)%A.length]; }
 function cheer(k){
   const w=(data.words||[]).filter(x=>x.kind===k&&x.text), c=$('#cheer');
   c.textContent='🎊 ✨ 🎉 ✨ 🎊\n\n'+(w.length?w[Math.floor(Math.random()*w.length)].text:'ありがとう✌️')+'\n\n🎉 🀄 🎊';
@@ -414,7 +403,8 @@ const busyInput=()=>/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName);
 function redraw(){ if(!busyInput()) render(); }
 function boardRun(type,d,after){
   pending++; $('#msg').textContent=type?'送信中…':'更新中…'; $('#msg').className=type?'spin tile':'spin';
-  const end=m=>{ pending--; $('#msg').textContent=m; $('#msg').className=pending?'spin':''; };
+  const big=type==='post'||type==='comment'; if(big){ $('#bt').textContent='送信中…'; $('#busy').hidden=false; }
+  const end=m=>{ if(big) $('#busy').hidden=true; pending--; $('#msg').textContent=m; $('#msg').className=pending?'spin':''; };
   const r=google.script.run.withSuccessHandler(x=>{ end(''); if(pending) return; posts=x; store('pc',x.slice(0,30)); if(after){ after(); render(); } else redraw(); })
     .withFailureHandler(e=>{ end('⚠ '+e.message); if(type) setTimeout(()=>boardRun(),0); });
   type ? r.boardAct(type,key,Object.assign({name:$('#me').value},d)) : r.board(key);
@@ -480,8 +470,8 @@ function savedPosts(box){
 }
 function boardView(box){
   btn('⭐ みんなの推し',box,oshi,'ic');
-  const f=el('div','',box,'line'), t=el('textarea','',f); t.rows=draft.id?4:1; t.maxLength=500; t.value=draft.text||''; t.placeholder='今なにしてる？'; t.oninput=()=>draft.text=t.value;
-  btn(draft.id?'更新':'投稿',f,()=>{ const v=(draft.text||'').trim(); if(!v||pending) return; needName(()=>{ t.blur(); boardRun('post',{id:draft.id,text:v},()=>draft={}); }); },'p');
+  const f=el('div','',box,'line'); f.style.display=compose||draft.id?'':'none'; const t=el('textarea','',f); t.rows=draft.id?4:1; t.maxLength=500; t.value=draft.text||''; t.placeholder='今なにしてる？'; t.oninput=()=>draft.text=t.value;
+  btn(draft.id?'更新':'投稿',f,()=>{ const v=(draft.text||'').trim(); if(!v||pending) return; needName(()=>{ t.blur(); boardRun('post',{id:draft.id,text:v},()=>{ draft={}; compose=false; }); }); },'p');
   if(draft.id) btn('やめる',f,()=>{ draft={}; render(); },'ic');
   (posts||[]).slice(0,limit).forEach(p=>postCard(p,box));
   if(posts&&posts.length>limit) btn('もっと見る',box,()=>{ limit+=20; render(); });
@@ -492,12 +482,12 @@ function match(e){
 }
 let mates=load('pm')||[], hitAt=-1;
 function profile(name){
-  const b=$('#prof'); b.textContent=''; const c=el('div','',b,'pbox');
+  const b=$('#prof'); b.textContent=''; const c=el('div','',b,'pbox'); btn('✕',c,()=>b.hidden=true,'x');
   face(el('div',animal(name),c,'av'),name); el('h2',name+'さん',c);
   el('div','参加した回数：'+data.events.filter(e=>e.past&&e.state!=='cancel'&&e.members.some(m=>m.name===name&&m.status==='in')).length+'回',c);
   if(name!==$('#me').value){
     const on=mates.includes(name);
-    btn(on?'✓ 雀友（解除する）':'＋ 雀友に追加',c,()=>{ mates=on?mates.filter(n=>n!==name):mates.concat(name); store('pm',mates); profile(name); },'p');
+    btn(on?'雀友を解除する':'＋ 雀友に追加',c,()=>{ mates=on?mates.filter(n=>n!==name):mates.concat(name); store('pm',mates); profile(name); },on?'':'p');
     el('small','雀友はあなただけに見えます。相手に通知はいきません',el('div','',c));
   }
   const pf=el('div','',c); if(profs) showProf(name,pf); else loadProfs(()=>{ if(!b.hidden) profile(name); });
@@ -505,17 +495,19 @@ function profile(name){
   el('b','この人の募集',el('div','',c));
   if(!list.length) el('div','今はありません',c);
   list.forEach(e=>btn(day(e)+' ›',c,()=>{ b.hidden=true; jump(e); },'row'));
-  btn('閉じる',c,()=>b.hidden=true); b.hidden=false;
+  if(name===$('#me').value){ btn('プロフィールを編集',c,()=>{ b.hidden=true; go('my','set'); },'p'); btn('👥 メンバー一覧',c,memberList); }
+  b.hidden=false;
 }
-function tappable(x,name){ face(x,name); x.onclick=ev=>{ ev.stopPropagation(); profile(name); }; }
+function tappable(x,name){ face(x,name); if(((data&&data.news)||[]).includes(name)) x.className+=' new'; x.onclick=ev=>{ ev.stopPropagation(); profile(name); }; }
 function mateList(box){
   const s=el('section','',box); el('h2','🤝 雀友',s);
   if(!mates.length) el('div','名前の横のアイコンを押すと追加できます',s);
-  mates.forEach(n=>btn(animal(n)+' '+n,s,()=>profile(n),'row'));
+  mates.forEach(n=>person(n,s));
+  btn('👥 メンバー一覧',s,memberList);
 }
 function face(x,name){
   const url=((data&&data.pics)||{})[name], c=((data&&data.icons)||[]).find(i=>i.name===name&&i.icon);
-  if(url&&!c){ x.textContent=''; const i=document.createElement('img'); i.src=url; i.alt=''; x.appendChild(i); }
+  if(url){ x.textContent=''; const i=document.createElement('img'); i.src=url; i.alt=''; x.appendChild(i); }
   return x;
 }
 function hits(list,box){
@@ -535,7 +527,9 @@ function hits(list,box){
 }
 function leaveView(box){
   const more=el('details','',box); el('summary','退会について',more);
-  btn('退会する',more,()=>ask('退会すると、今後の参加予定と投稿が消えます。過去の参加記録は「退会した人」として残ります。退会しますか？',false,()=>google.script.run.withSuccessHandler(()=>{ localStorage.clear(); gate(); document.querySelector('main').textContent='退会しました。'; }).withFailureHandler(e=>ask('⚠️ '+e.message,false,()=>{})).member('leave',key,{})),'ic');
+  el('p','いつも遊んでくれて、ありがとうございます🌸 しばらく来られないだけなら、退会しなくても大丈夫です。忙しい時期はゆっくり休んで、打ちたくなったらいつでも戻ってきてください。またあなたと卓を囲めるのを、みんな楽しみにしています🀄',more);
+  btn('もう少し続ける',more,()=>more.open=false,'p'); el('div','',more);
+  btn('退会の手続きへ',more,()=>ask('退会すると、今後の参加予定と投稿が消えます。過去の参加記録は「退会した人」として残ります。退会しますか？',false,()=>google.script.run.withSuccessHandler(()=>{ localStorage.clear(); gate(); document.querySelector('main').textContent='退会しました。'; }).withFailureHandler(e=>ask('⚠️ '+e.message,false,()=>{})).member('leave',key,{})),'ic');
 }
 let py=null;
 document.addEventListener('touchstart',e=>{ py=page==='board'&&scrollY<=0?e.touches[0].clientY:null; },{passive:true});
@@ -566,7 +560,8 @@ function showProf(name,box){
 function profForm(box){
   if(!profs){ el('p','読み込み中…',box); return loadProfs(render); }
   if(!pdraft) pdraft=Object.assign({},profOf($('#me').value));
-  const s=el('section','',box); el('small','すべて任意です。入力した項目だけ表示します。',s);
+  const s=el('section','',box); const hl=el('label','メンバー一覧に表示しない ',s), hc=el('input','',hl); hc.type='checkbox'; hc.style.width='auto'; hc.checked=!!pdraft.hide; hc.onchange=()=>pdraft.hide=hc.checked?'1':'';
+  el('small','すべて任意です。入力した項目だけ表示します。',s);
   FIELDS.forEach(([k,label,type])=>{
     const w=el('div','',s), l=el('label',label,w);
     if(type==='days'){
@@ -575,9 +570,9 @@ function profForm(box){
       return;
     }
     const i=el(type==='team'?'select':'input','',l);
-    if(type==='team') ['',...TEAMS].forEach(t=>el('option',t||'選ばない',i).value=t);
+    if(type==='team') ['',...teams()].forEach(t=>el('option',t||'選ばない',i).value=t);
     else if(type==='month') i.type='month';
-    else i.maxLength=100;
+    else { i.maxLength=100; if(k==='player'){ const dl=el('datalist','',l); dl.id='players'; (data.teams||[]).forEach(x=>x.player&&(el('option','',dl).value=x.player)); i.setAttribute('list','players'); } }
     i.value=pdraft[k]||''; i.oninput=i.onchange=()=>pdraft[k]=i.value;
   });
   btn('保存する',s,()=>loadProfs(()=>{ pdraft=null; toast('プロフィールを保存しました'); render(); },'saveProfile',{profile:pdraft}),'p');
@@ -588,13 +583,57 @@ function oshi(){
   el('h2','⭐ みんなの推し',c);
   if(!profs){ el('p','読み込み中…',c); return loadProfs(oshi); }
   let any=false;
-  TEAMS.forEach(t=>{
+  teams().forEach(t=>{
     const fans=profs.filter(p=>p.data&&p.data.team===t); if(!fans.length) return; any=true;
     el('b',t,el('div','',c,'prow'));
-    fans.forEach(p=>btn(animal(p.name)+' '+p.name+(p.data.player?'（'+p.data.player+'）':''),c,()=>profile(p.name),'row'));
+    fans.forEach(p=>person(p.name,c,p.data.player?'（'+p.data.player+'）':''));
   });
-  if(!any) el('div','推しを登録した人がまだいません。マイページの「プロフィール」から登録できます',c);
+  if(!any) el('div','推しを登録した人がまだいません。マイページの「設定」から登録できます',c);
 }
+let notes=[], mem=null, compose=false, rows={}, editRow={};
+const oops=e=>ask('⚠️ '+e.message,false,()=>{});
+function person(name,parent,extra){
+  const b=el('button','',parent,'row'); face(el('span',animal(name),b,'av s'),name); el('span',' '+name+(extra||''),b); b.onclick=()=>profile(name);
+}
+function panel(title){
+  const b=$('#prof'); b.textContent=''; const c=el('div','',b,'pbox'); b.hidden=false;
+  btn('✕',c,()=>b.hidden=true,'x'); el('h2',title,c); return c;
+}
+const shownNotes=()=>notes.filter(n=>!n.post||mates.includes(n.by));
+function dot(){ const n=shownNotes()[0]; $('#bell').classList.toggle('dot',!!n&&n.at>(load('na')||'')); }
+function loadNotes(){ google.script.run.withSuccessHandler(x=>{ notes=x; dot(); }).withFailureHandler(()=>{}).notices(); }
+function bell(){
+  const c=panel('🔔 お知らせ'), list=shownNotes();
+  if(list[0]) store('na',list[0].at); dot();
+  if(!list.length) el('div','新しいお知らせはありません',c);
+  list.slice(0,30).forEach(n=>btn(n.text+'　'+ago(n.at),c,()=>{ $('#prof').hidden=true; const e=data.events.find(x=>x.id===n.go); if(e) jump(e); else if(n.go==='board') go('board'); else if(n.go==='admin') go('my','admin'); },'row'));
+}
+function memberList(){
+  const c=panel('👥 メンバー一覧');
+  if(!mem){ el('p','読み込み中…',c); return google.script.run.withSuccessHandler(x=>{ mem=x; if(!$('#prof').hidden) memberList(); }).withFailureHandler(oops).member('members',key,{}); }
+  const q=el('input','',c); q.placeholder='名前で検索'; const l=el('div','',c), fresh=n=>((data.news)||[]).includes(n);
+  const draw=()=>{ l.textContent='';
+    mem.filter(m=>m.name.includes(q.value||'')).sort((a,b)=>fresh(b.name)-fresh(a.name)||mates.includes(b.name)-mates.includes(a.name))
+      .forEach(m=>person(m.name,l,(fresh(m.name)?' 🆕NEW':'')+(mates.includes(m.name)?' 🤝':''))); };
+  q.oninput=draw; draw();
+}
+function editor(box,sheet,labels){
+  const d=el('details','',el('section','',box)); el('summary',sheet+'の編集',d); const body=el('div','',d);
+  const send=(type,extra)=>google.script.run.withSuccessHandler(x=>{ rows[sheet]=x; editRow[sheet]=null; draw(); }).withFailureHandler(oops).member(type,key,Object.assign({sheet:sheet},extra));
+  const draw=()=>{ body.textContent=''; const cur=editRow[sheet]||{values:[]};
+    const inputs=labels.map((t,i)=>{ const x=el('input','',body); x.placeholder=t; x.value=cur.values[i]||''; return x; });
+    btn(cur.row?'更新':'追加',body,()=>send('saveRow',{row:cur.row,values:inputs.map(x=>x.value)}),'p');
+    (rows[sheet]||[]).forEach(r=>{ const line=el('div',r.values.filter(v=>v).join('／'),body,'prow');
+      btn('編集',line,()=>{ editRow[sheet]=r; draw(); },'mini'); btn('削除',line,()=>ask('削除しますか？',false,()=>send('delRow',{row:r.row})),'mini'); }); };
+  d.ontoggle=()=>{ if(!d.open) return; if(!rows[sheet]) send('rows'); else draw(); };
+}
+function countdown(parent){
+  const next=data.events.filter(e=>e.state!=='cancel'&&e.members.some(m=>m.mine&&m.status==='in')).map(e=>({e:e,t:new Date(e.date+'T'+fix(e.time).split('〜')[0])})).filter(x=>x.t>new Date()).sort((a,b)=>a.t-b.t)[0];
+  if(!next) return;
+  const h=Math.floor((next.t-new Date())/36e5);
+  btn('⏳ 次の参加まで あと'+(h>=24?Math.floor(h/24)+'日'+(h%24)+'時間':h?h+'時間':Math.ceil((next.t-new Date())/6e4)+'分'),parent,()=>jump(next.e),'row');
+}
+function teams(){ const t=[...new Set(((data&&data.teams)||[]).map(x=>x.team))]; return t.length?t:TEAMS; }
 function store(k,v){ try{ localStorage[k]=JSON.stringify(v); }catch(e){} }
 function load(k){ try{ return JSON.parse(localStorage[k]||'null'); }catch(e){ return null; } }
 let favs=load('pf')||[], fresh=[], seen=load('ps'), showHist=false, onlyFav=false, onlyOwn=false;
@@ -612,7 +651,7 @@ function news(){
   if(fresh.length) el('div','🆕 前回から新しい募集が'+fresh.length+'件',box);
   data.events.forEach(e=>{
     const days=(new Date(e.date+'T00:00')-new Date().setHours(0,0,0,0))/864e5;
-    if(e.state!=='cancel' && rem.includes(e.id) && (days===0||days===1)) btn('🔔 '+(days?'明日':'今日')+'の予定：'+day(e)+' ›',box,()=>jump(e),'row');
+    if(e.state!=='cancel' && (favs.includes(e.id)||e.members.some(m=>m.mine)) && (days===0||days===1)) btn('🔔 '+(days?'明日':'今日')+'の予定：'+day(e)+' ›',box,()=>jump(e),'row');
     const left=e.due?new Date(e.due)-new Date():0;
     if(e.state==='open' && left>0 && left<864e5) btn('⏰ もうすぐ締切：'+day(e)+' ›',box,()=>jump(e),'row');
   });
@@ -634,15 +673,17 @@ function layout(){
   const show=(id,on)=>$(id).style.display=on?'':'none';
   show('#home',page==='home'); show('#news',page==='home'); show('#list',page!=='home'); show('#search',page==='cal'); show('#fab',page==='cal'); show('#nm',false); show('#cal',page==='cal');
   show('#types',page==='cal'); show('#box',$('#box').open);
-  show('#tabs',page==='my'); show('#ym',page==='my'&&tab==='done'); show('#page',page!=='home'&&page!=='board');
+  show('#tabs',page==='my'); show('#ym',page==='my'&&tab==='done'); show('#page',page==='fav'||page==='my'||page==='req');
+  if(!busyInput()) document.body.classList.remove('typing');
   const nm=$('#me').value.trim();
+  show('#plus',page==='board'); face($('#meb'),nm); if(!(data.pics||{})[nm]) $('#meb').textContent=animal(nm); dot();
   document.body&&document.body.classList.toggle('plain',page==='board');
   if(page==='board'&&data.latest) store('pl',data.latest);
   $('#nav-board').classList.toggle('dot',!!data.latest&&data.latest!==load('pl'));
-  $('#page').textContent=page==='my'&&nm?animal(nm)+' '+nm+'さんのマイページ':PAGES[page]||'💡 企画リクエスト';
+  $('#page').textContent=page==='my'&&nm?nm+'さんのマイページ':PAGES[page]||'💡 企画リクエスト';
   const t=$('#tabs'); t.textContent='';
   Object.keys(TABS).forEach(k=>btn(TABS[k],t,()=>{ tab=k; render(); },k===tab?'p':''));
-    $('#nav-my').dataset.i=nm?animal(nm):'🐣';
+    $('#nav-my').dataset.i='🐳';
   Object.keys(PAGES).forEach(k=>$('#nav-'+k).className=k===page?'p':'');
 }
 function home(){
@@ -654,6 +695,7 @@ el('h2','今月のPono',d);
   [['募集中',list.filter(e=>kind(e)[0]==='open').length,()=>{ go('cal'); F.open=true; paint(); }],
    ['参加予定',data.events.filter(e=>!e.past&&e.state!=='cancel'&&e.members.some(x=>x.mine)).length,()=>go('my','plan')],
    ['開催済み',list.filter(e=>e.past).length,()=>{ go('cal'); F.end=true; paint(); }]].forEach(([k,v,f])=>{ const c=el('div',k,n); el('b',v,c); c.onclick=f; });
+  countdown(d);
   el('h2','今後7日間の予定',d);
   const limit=new Date(); limit.setDate(limit.getDate()+6);
   const week=data.events.filter(e=>e.state!=='cancel'&&!e.past&&e.date<=ymd(limit));
@@ -692,8 +734,10 @@ let members=null;
 function adminView(box){
   if(!members){ el('p','読み込み中…',box); return memberRun('list'); }
   const label={pending:'承認待ち',ok:'利用中',rest:'お休み',left:'退会'};
+  editor(box,'語録',['「企画」か「参加」','言葉']); editor(box,'場所',['呼び名','地図で検索する言葉','地図の共有リンク']); editor(box,'Mリーグ',['チーム名','選手名']);
   members.slice().sort((a,b)=>(b.status==='pending')-(a.status==='pending')).forEach(m=>{
-    const s=el('section','',box); el('b',m.name+(m.role==='admin'?'（管理者）':''),s); el('div',label[m.status]+'／最後に開いた日 '+m.seen,s);
+    const s=el('section','',box); el('b',m.name+(m.role==='admin'?'（管理者）':''),s); const old=new Date(Date.now()-90*864e5).toLocaleDateString('sv');
+    el('div',label[m.status]+'／最後に開いた日 '+m.seen+'／最後の参加 '+(m.last||'なし')+(m.seen<old?'　⚠ 3か月以上開いていません':''),s);
     if(m.status!=='ok') btn('承認する',s,()=>memberRun('ok',m.uid),'p');
     if(m.status==='ok') btn('お休み',s,()=>memberRun('rest',m.uid));
     if(m.status!=='left') btn('退会',s,()=>ask(m.name+'さんを退会にしますか？',false,()=>memberRun('left',m.uid)));
@@ -713,6 +757,8 @@ async function start(){
     ME=await api('me');
     $('#me').value=ME.name; $('#me').readOnly=true; try{ localStorage.pn=ME.name; }catch(x){}
     if(ME.admin) TABS.admin='⚙️管理';
+    $('#meb').onclick=()=>profile($('#me').value); $('#bell').onclick=bell; $('#plus').onclick=()=>{ compose=!compose; render(); scrollTo(0,0); };
+    loadNotes();
     run();
   }catch(e){ fail(e.message); }
 }
