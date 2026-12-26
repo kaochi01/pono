@@ -185,6 +185,8 @@ details.fold>summary{font-weight:bold}
 details.qa{box-shadow:none;background:#fff5f9;text-align:left;padding:10px 12px;margin-top:8px;font-size:14px}details.qa div{white-space:pre-line;font-size:13px;margin-top:6px}
 .none{margin:12px 0;font-size:13px;color:#b08b9d}.menu3 i{display:block;font-style:normal;font-size:22px}
 .field{padding:12px 0;border-bottom:1px solid #f7e1ea}.field>label{font-weight:bold;font-size:13px}.field input,.field select{font-weight:normal}
+.hd a.b.mini.add{float:right;box-sizing:border-box;width:32px;height:32px;line-height:30px;padding:0;margin:0;border-radius:10px;background:#fff;border:1px solid #f3c1d3;text-align:center;font-size:18px;color:#8a2c58}
+.foot{margin-top:18px}
 </style></head><body><main><div id="busy" role="status"><i>中</i><span id="bt"></span></div><dialog id="dlg"><p id="q"></p><input id="ans"><label id="bl" hidden><input id="beg" type="checkbox" style="width:auto"> 🔰 初心者マークを付ける<br></label><button id="ok" class="p">OK</button><button id="ng">やめる</button></dialog>
 <h1 id="title" aria-label="PONO ホーム"><span class="logo">PONO</span></h1><button id="meb" class="av" aria-label="自分のプロフィール"></button><button id="bell" aria-label="お知らせ">🔔</button><button id="plus" aria-label="投稿する">＋</button><input id="search" type="search" enterkeyhint="search" placeholder="🔍 場所・企画者・メモを検索">
 <label class="w" id="nm">あなたの名前<input id="me" maxlength="20"></label>
@@ -350,8 +352,9 @@ function render(){
     const tables=Math.floor(e.cap/4)+1;
     const hd=el('div','',s,'hd '+kind(e)[0]), mn=el('details','',hd,'menu'), star=el('button',favs.includes(e.id)?'★':'☆',hd,'star');
     star.setAttribute('aria-label','お気に入り');
+    const add=link('＋',gcal(e),hd); add.className='b mini add'; add.setAttribute('aria-label','カレンダーに追加');
     star.onclick=()=>{ const on=!favs.includes(e.id); favs=on?favs.concat(e.id):favs.filter(i=>i!==e.id); store('pf',favs); render(); toast(on?'⭐ お気に入りに保存しました':'保存を解除しました'); };
-    el('b',status(e)+(fresh.includes(e.id)?' 🆕':''),hd); const dr=el('div','',hd,'dr'); el('h2',day(e),dr,'date'); const add=link('＋',gcal(e),dr); add.className='b mini'; add.setAttribute('aria-label','カレンダーに追加');
+    el('b',status(e)+(fresh.includes(e.id)?' 🆕':''),hd); const dr=el('div','',hd,'dr'); el('h2',day(e),dr,'date');
     const tag=el('div',{セット:'🀄',勉強会:'📚',大会:'🏆',お楽しみ:'🎉',その他:'🦖'}[e.etype]||'🀄',s,'tag'); el('small',e.etype,tag); if(e.place.includes('オンライン')) { el('div','💻',tag,'pc'); el('small','オンライン',tag); }
     [['⏰ 締切',dt(e.due)],['場所',e.place],['定員',e.nolimit?e.cap+(e.max?'〜'+e.max+'人':'人以上（上限なし）'):e.cap+'人'+(e.no2?'（2卓目なし）':'')],['企画',e.owner],['メモ',e.memo]].forEach(([k,v])=>{ if(v){ const r=el('div','',s,'kv'); el('b',k+'：',r); hl(v,r); if(k==='メモ'){ r.className='kv memo'; if(v.length>60||v.split('\n').length>3){ r.className='kv memo clamp'; btn('続きを読む',s,function(){ const c=r.className==='kv memo'; r.className=c?'kv memo clamp':'kv memo'; this.textContent=c?'続きを読む':'閉じる'; },'mini'); } } const real=(data.places||[]).find(p=>p.name===v); if(k==='場所'&&real) if(k==='場所'&&v!=='オンライン') link('🗺 地図','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((real||{query:v}).query),r).className='b mini'; if(real&&real.url) r.lastChild&&(r.lastChild.href=real.url); } });
     
